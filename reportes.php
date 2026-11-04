@@ -1,6 +1,7 @@
 <?php
 include 'php/conexion.php';
 include "generales.php";
+include 'php/localActual.php';
 
 if( !isset($_COOKIE['ckidUsuario']) ){ header("Location: index.html");
 	die(); }
@@ -22,7 +23,8 @@ include "generales.php"; ?>
 		</div>
 		<div class="col ml-4">
 			<h3 class="display-4">Reportes</h3>
-			<small class="text-muted">Usuario: <?= strtoupper($_COOKIE['ckAtiende']); ?></small>
+			<small class="text-muted"><i class="bi bi-person"></i> Usuario: <?= strtoupper($_COOKIE['ckAtiende']); ?></small>
+			<small class="text-muted ml-3"><i class="bi bi-shop"></i> Local: <?= htmlspecialchars(obtenerNombreLocal($cadena) ?: 'Principal'); ?></small>
 		</div></div>
 
 		<div class="row">

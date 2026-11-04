@@ -1,0 +1,5 @@
+GET https://dniruc.apisperu.com/api/v1/ruc/15609217534?token=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJlbWFpbCI6ImluZm9jYXQyLjBAZ21haWwuY29tIn0.Bf3zKi2VFFruANK2leXLDqD6PThI1eQKf_EZ3z6wgl4
+
+###
+
+GET https://ww3.sunat.gob.pe/ol-ti-itfisdenreg/itfisdenreg.htm?accion=obtenerDatosRuc&nroRuc=20602337147

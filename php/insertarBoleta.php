@@ -6,6 +6,16 @@ include __DIR__ . '/conexion.php';
 include __DIR__ . '/../generales.php';
 require __DIR__ . "/../NumeroALetras.php";
 
+// Local que emite el comprobante: de la petición, la cookie o 1 (principal)
+$idLocal = 1;
+if (isset($_POST['idLocal']) && intval($_POST['idLocal']) > 0) {
+	$idLocal = intval($_POST['idLocal']);
+} elseif (isset($_POST['jsonCliente'][0]['idLocal']) && intval($_POST['jsonCliente'][0]['idLocal']) > 0) {
+	$idLocal = intval($_POST['jsonCliente'][0]['idLocal']);
+} elseif (isset($_COOKIE['ckIdLocal']) && intval($_COOKIE['ckIdLocal']) > 0) {
+	$idLocal = intval($_COOKIE['ckIdLocal']);
+}
+
 if(isset($_POST['jsonCliente'])){
 	$sqlCli="INSERT INTO clientes (cliRuc, cliRazonSocial, cliDomicilio)
 		SELECT ?, ?, ?
@@ -89,11 +99,11 @@ if(strlen($_POST['dniRUC'])==11){
 $sql="INSERT INTO `fact_cabecera`(`idComprobante`, `factTipoDocumento`, `factSerie`, `factCorrelativo`, `fechaEmision`, `horaEmision`, `tipDocUsuario`,
  `dniRUC`, `razonSocial`,
  `factExonerados`, `costoFinal`, `IGVFinal`, `totalFinal`,`sumImpVenta`, `mtoBaseImponible`, `mtoTributo`, `desLeyenda`,
-  `comprobanteEmitido`, `comprobanteFechado`, `cliDireccion`, `factPlaca`, `esContado`, `adelanto`, `observaciones`)
+  `comprobanteEmitido`, `comprobanteFechado`, `cliDireccion`, `factPlaca`, `esContado`, `adelanto`, `observaciones`, `idLocal`)
 VALUES (null,{$_POST['emitir']},'{$serie}','{$correlativo}',{$fecha}, NOW(),{$tipoDoc},
 	'{$_POST['dniRUC']}', ?,
 	{$exonerados}, {$baseTotal}, {$igvTotal}, {$sumaTotal}, {$sumaTotal}, {$baseTotal}, {$igvTotal}, '{$letras}',
-	1, now(), ?, '', {$_POST['jsonCliente'][0]['contado']}, {$_POST['jsonCliente'][0]['adelanto']}, '{$_POST['jsonCliente'][0]['observaciones']}' );";
+	1, now(), ?, '', {$_POST['jsonCliente'][0]['contado']}, {$_POST['jsonCliente'][0]['adelanto']}, '{$_POST['jsonCliente'][0]['observaciones']}', {$idLocal} );";
 	//HORA CUANDO ESTA EN EL SERVIDOR: CONVERT_TZ(NOW(), '+00:00', '-05:00') 
 	//HORA CUANDO ESTA EN LOCAL: NOW()
 	//echo $sql;

@@ -29,6 +29,14 @@ ob_start();
 include "validarSesion.php";
 $response = ob_get_clean();
 
+// Si el acceso fue concedido, se refresca la cookie del local/sede.
+// La sede puede venir por GET como idSede (distinta a la del usuario); si no viene, se usa 1 (principal).
+if (trim($response) === "concedido") {
+	$expira = time() + 60 * 60 * 3; // igual que la cookie de sesión
+	$idLocal = (isset($_GET['idSede']) && intval($_GET['idSede']) > 0) ? intval($_GET['idSede']) : 1;
+	setcookie('ckIdLocal', $idLocal, $expira, '/');
+}
+
 // Redirigir
 if( trim($response) === "concedido" &&  in_array($_POST['user'], ['operario', 'cpariona']) ){
   header("Location: ../envioFactura.php");

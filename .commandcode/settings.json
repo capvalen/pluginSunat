@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Shell(node --check js/emision.js)",
+      "Shell(php -l facturador.php)"
+    ],
+    "deny": [],
+    "defaultMode": "default"
+  }
+}

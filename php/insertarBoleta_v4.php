@@ -13,6 +13,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 $_POST = json_decode(file_get_contents('php://input'),true); 
 //var_dump( $_POST); die();
 
+// Local que emite el comprobante: de la petición, la cookie o 1 (principal)
+$idLocal = 1;
+if (isset($_POST['idLocal']) && intval($_POST['idLocal']) > 0) {
+	$idLocal = intval($_POST['idLocal']);
+} elseif (isset($_POST['cabecera']['idLocal']) && intval($_POST['cabecera']['idLocal']) > 0) {
+	$idLocal = intval($_POST['cabecera']['idLocal']);
+} elseif (isset($_COOKIE['ckIdLocal']) && intval($_COOKIE['ckIdLocal']) > 0) {
+	$idLocal = intval($_COOKIE['ckIdLocal']);
+}
+
 
 /* Verifico si existe, el cliente, sino lo guardo */
 $sqlCliente = "SELECT * FROM `clientes` where cliRuc = '{$_POST['cliente']['dni']}' and cliActivo=1;";
@@ -101,12 +111,12 @@ $sql="INSERT INTO `fact_cabecera`(`factTipoDocumento`, `factSerie`, `factCorrela
  `dniRUC`, `razonSocial`,
  `factExonerados`, `costoFinal`, `IGVFinal`, `totalFinal`,`sumDescTotal`,`sumImpVenta`, `mtoBaseImponible`, `mtoTributo`, `desLeyenda`,
   `comprobanteEmitido`, `comprobanteFechado`, `cliDireccion`, `factPlaca`, `esContado`,
-	`adelanto`, `observaciones`) 
+		`adelanto`, `observaciones`, `idLocal`) 
 VALUES ({$_POST['cabecera']['tipo']},'{$serie}','{$correlativo}',{$fecha}, curtime(),{$tipoDoc},
 	'{$_POST['cliente']['dni']}', ?,
 	{$exonerados}, {$baseTotal}, {$igvTotal}, {$sumaTotal}, {$descuentos}, {$totalNormal}, {$baseTotal}, {$igvTotal}, '{$letras}',
 	1,now(), ?, '', {$_POST['cliente']['contado']},
-	{$_POST['cliente']['adelanto']}, ? );";
+	{$_POST['cliente']['adelanto']}, ?, {$idLocal} );";
 
 $resultado=$cadena->prepare($sql);
 //El nombre del cliente se jala de arriba ya formateado

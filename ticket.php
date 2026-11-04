@@ -4,26 +4,77 @@ include('phpqrcode/qrlib.php');
 
 include 'php/conexion.php';
 include 'generales.php';
+include 'php/localActual.php';
 require "NumeroALetras.php";
 
-$token = base64_encode($_GET['serie'] . '-' . $_GET['correlativo']);
-if ($token <> $_GET['token']) {
-?>
-	<h3>Token inválido</h3>
-	<p>No se encontró ningún comprobante</p>
-<?php
-	die();
+/**
+ * Escribe una línea centrada con la ETIQUETA en negrita y el valor en normal.
+ * Si el texto no cabe a lo ancho del ticket, se reparte en varias líneas.
+ */
+if (!function_exists('textoEtiquetaCentrada')) {
+	function textoEtiquetaCentrada($pdf, $etiqueta, $valor, $alto = 3, $tamano = 8) {
+		$pdf->Ln(0); // conserva la posición vertical y reinicia X al margen izquierdo
+		$margen = $pdf->GetX();
+		$anchoDisponible = $pdf->GetPageWidth() - 2 * $margen;
+
+		// Palabras con su estilo (etiqueta = negrita, valor = normal)
+		$tokens = array();
+		foreach (preg_split('/\s+/', trim($etiqueta)) as $p) {
+			if ($p !== '') $tokens[] = array('t' => $p, 'b' => true);
+		}
+		foreach (preg_split('/\s+/', trim($valor)) as $p) {
+			if ($p !== '') $tokens[] = array('t' => $p, 'b' => false);
+		}
+		if (!$tokens) return;
+
+		// Ancho de cada palabra según su estilo
+		$anchos = array();
+		foreach ($tokens as $i => $tk) {
+			$pdf->SetFont('Arial', $tk['b'] ? 'B' : '', $tamano);
+			$anchos[$i] = $pdf->GetStringWidth($tk['t']);
+		}
+		$pdf->SetFont('Arial', '', $tamano);
+		$anchoEspacio = $pdf->GetStringWidth(' ');
+
+		// Repartir las palabras en líneas que quepan en el ancho disponible
+		$lineas = array();
+		$linea = array();
+		$anchoLinea = 0;
+		foreach ($tokens as $i => $tk) {
+			$suma = $anchos[$i] + ($linea ? $anchoEspacio : 0);
+			if ($linea && ($anchoLinea + $suma) > $anchoDisponible) {
+				$lineas[] = $linea;
+				$linea = array();
+				$anchoLinea = 0;
+				$suma = $anchos[$i];
+			}
+			$linea[] = $i;
+			$anchoLinea += $suma;
+		}
+		if ($linea) $lineas[] = $linea;
+
+		// Imprimir cada línea centrada, combinando negrita y normal
+		foreach ($lineas as $lf) {
+			$total = 0;
+			$n = count($lf);
+			foreach ($lf as $k => $i) {
+				$total += $anchos[$i] + ($k < $n - 1 ? $anchoEspacio : 0);
+			}
+			$pdf->SetX(($pdf->GetPageWidth() - $total) / 2);
+			foreach ($lf as $k => $i) {
+				$pdf->SetFont('Arial', $tokens[$i]['b'] ? 'B' : '', $tamano);
+				$texto = $tokens[$i]['t'] . ($k < $n - 1 ? ' ' : '');
+				$pdf->Cell($anchos[$i] + ($k < $n - 1 ? $anchoEspacio : 0), $alto, utf8_decode($texto), 0, 0, '');
+			}
+			$pdf->Ln($alto);
+		}
+	}
 }
-$esServicio = true;
 
-$sqlSeries = "SELECT fc.`idComprobante`, `factTipoDocumento`, case `factTipoDocumento` when 1 then 'FACTURA ELECTRÓNICA' when 3 then 'BOLETA ELECTRÓNICA' when -1 then 'PROFORMA' when 0 then 'TICKET' end as 'queDoc', `factSerie`, `factCorrelativo`, `tipOperacion`, fc.`fechaEmision`, `fechaVencimiento`, `codLocalEmisor`, `tipDocUsuario`, `dniRUC`, `razonSocial`, `tipoMoneda`, `costoFinal`, `IGVFinal`, `totalFinal`, `sumDescTotal`, `sumOtrosCargos`, `sumTotalAnticipos`, `sumImpVenta`, `ublVersionId`, `customizationId`, `ideTributo`, `nomTributo`, `codTipTributo`, `mtoBaseImponible`, `mtoTributo`, `codLeyenda`, `desLeyenda`, `comprobanteEmitido`, `comprobanteFechado`, count(fd.codItem) as cantFilas, esContado, observaciones
-FROM `fact_cabecera` fc
-inner join fact_detalle fd on concat(fc.factSerie, '-', fc.factCorrelativo) = fd.facSerieCorre
-WHERE fc.factSerie = '{$_GET['serie']}' and fc.factCorrelativo='{$_GET['correlativo']}' and factTipoDocumento in (1,3);"; //group by fd.idCabecera
-//echo $sqlSeries; 
-$resultadoSeries = $esclavo->query($sqlSeries);
+$serieParam = isset($_GET['serie']) ? trim($_GET['serie']) : '';
+$correlativoParam = isset($_GET['correlativo']) ? trim($_GET['correlativo']) : '';
 
-if ($resultadoSeries->num_rows == 0) {
+if ($serieParam === '' || $correlativoParam === '') {
 ?>
 	<h3>Comprobante inválido</h3>
 	<p>No se encontró ningún comprobante</p>
@@ -31,7 +82,35 @@ if ($resultadoSeries->num_rows == 0) {
 	die();
 }
 
-$rowSeries = $resultadoSeries->fetch_assoc();
+$token = base64_encode($serieParam . '-' . $correlativoParam);
+if ($token <> ($_GET['token'] ?? '')) {
+?>
+	<h3>Token inválido</h3>
+	<p>No se encontró ningún comprobante</p>
+<?php
+	die();
+}
+
+$serieParamEsc = $esclavo->real_escape_string($serieParam);
+$correlativoParamEsc = $esclavo->real_escape_string($correlativoParam);
+$esServicio = true;
+
+$sqlSeries = "SELECT fc.`idLocal`, fc.`idComprobante`, `factTipoDocumento`, case `factTipoDocumento` when 1 then 'FACTURA ELECTRÓNICA' when 3 then 'BOLETA ELECTRÓNICA' when -1 then 'PROFORMA' when 0 then 'TICKET' end as 'queDoc', `factSerie`, `factCorrelativo`, `tipOperacion`, fc.`fechaEmision`, `fechaVencimiento`, `codLocalEmisor`, `tipDocUsuario`, `dniRUC`, `razonSocial`, `tipoMoneda`, `costoFinal`, `IGVFinal`, `totalFinal`, `sumDescTotal`, `sumOtrosCargos`, `sumTotalAnticipos`, `sumImpVenta`, `ublVersionId`, `customizationId`, `ideTributo`, `nomTributo`, `codTipTributo`, `mtoBaseImponible`, `mtoTributo`, `codLeyenda`, `desLeyenda`, `comprobanteEmitido`, `comprobanteFechado`, count(fd.codItem) as cantFilas, esContado, observaciones
+FROM `fact_cabecera` fc
+inner join fact_detalle fd on concat(fc.factSerie, '-', fc.factCorrelativo) = fd.facSerieCorre
+WHERE fc.factSerie = '{$serieParamEsc}' and fc.factCorrelativo='{$correlativoParamEsc}' and factTipoDocumento in (1,3);"; //group by fd.idCabecera
+//echo $sqlSeries; 
+$resultadoSeries = $esclavo->query($sqlSeries);
+$rowSeries = ($resultadoSeries) ? $resultadoSeries->fetch_assoc() : null;
+
+// El count() de la consulta devuelve siempre 1 fila, por eso se valida el idComprobante
+if (!$rowSeries || empty($rowSeries['idComprobante'])) {
+?>
+	<h3>Comprobante inválido</h3>
+	<p>No se encontró ningún comprobante</p>
+<?php
+	die();
+}
 
 $sqlCreditos = "SELECT * from fechasCreditos where idCabecera = {$rowSeries['idComprobante']};";
 $respCreditos = $esclavo->query($sqlCreditos);
@@ -55,7 +134,7 @@ $resultadoBase=$cadena->query($sqlBase);
 $rowBase=$resultadoBase->fetch_assoc(); */
 
 
-$sqlCabeza = "SELECT * from `fact_cabecera` where factSerie = '{$_GET['serie']}' and factCorrelativo='{$_GET['correlativo']}' and factTipoDocumento in (1,3);";
+$sqlCabeza = "SELECT * from `fact_cabecera` where factSerie = '{$serieParamEsc}' and factCorrelativo='{$correlativoParamEsc}' and factTipoDocumento in (1,3);";
 
 $resultadoCabeza = $cadena->query($sqlCabeza);
 $filasCabeza = $resultadoCabeza->num_rows;
@@ -95,9 +174,17 @@ $body =  $rucEmisor . $separador . $rowSeries['factTipoDocumento'] . $separador 
 $codeContents = $body;
 QRcode::png($codeContents, $tempDir . '' . $filename . '.png', QR_ECLEVEL_L, 5);
 
+// Si el comprobante pertenece a una sucursal (idLocal > 1), se busca su dirección.
+// Solo se consulta la BD en ese caso, ya que la mayoría de comprobantes van al local principal (idLocal = 1).
+$sucursalDireccion = '';
+if (isset($rowC['idLocal']) && intval($rowC['idLocal']) > 1) {
+	$sucursalDireccion = obtenerDireccionLocal($cadena, intval($rowC['idLocal']));
+}
+
 
 //Extraido de https://evilnapsis.com/2018/04/26/php-formato-de-ticket-basico-para-impresoras-de-tickets-con-fpdf/
-$pdf = new FPDF($orientation = 'P', $unit = 'mm', array(75, (20 * (5 + $rowSeries['cantFilas']) + (5 + $respCreditos->num_rows)) + 50)); //N° lineas * 6 + 60 espacio minimo //75 es los mm de ancho
+$altoExtra = ($sucursalDireccion !== '') ? 10 : 0; //espacio para la línea adicional "Sucursal:"
+$pdf = new FPDF($orientation = 'P', $unit = 'mm', array(75, (20 * (5 + $rowSeries['cantFilas']) + (5 + $respCreditos->num_rows)) + 50 + $altoExtra)); //N° lineas * 6 + 60 espacio minimo //75 es los mm de ancho
 $pdf->AddPage();
 $pdf->SetFont('Arial', 'B', 9);    //Letra Arial, negrita (Bold), tam. 20
 $textypos = 4;
@@ -117,9 +204,15 @@ $pdf->Ln();
 $pdf->Cell(0, $textypos, $nombreEmisor, 0, 0, 'C');
 $pdf->SetFont('Arial', '', 8);
 $pdf->Ln();
-$pdf->MultiCell(0, 3, utf8_decode($direccionEmisor), 0, 'C');
-$pdf->Cell(0, $textypos, 'Celular: ' . $celularEmisor, 0, 0, 'C');
-$pdf->Ln();
+textoEtiquetaCentrada($pdf, 'Dirección Fiscal:', $direccionEmisor, 3, 8);
+if ($sucursalDireccion !== '') {
+	textoEtiquetaCentrada($pdf, 'Sucursal:', $sucursalDireccion, 3, 8);
+}
+$pdf->SetFont('Arial', '', 8);
+if (trim($celularEmisor) !== '') {
+	$pdf->Cell(0, $textypos, 'Celular: ' . $celularEmisor, 0, 0, 'C');
+	$pdf->Ln();
+}
 $pdf->Cell(0, $textypos, '-------------', 0, 0, 'C');
 $pdf->Ln();
 $pdf->setX(2);
@@ -220,10 +313,16 @@ if ($rowC['observaciones']) {
 	$pdf->Cell(73, 3, 'Obs.: ' . utf8_decode($rowC['observaciones']));
 	$pdf->Ln();
 }
-$posX = $pdf->GetX();
 $posY = $pdf->GetY();
-$pdf->Image('qrtemp.png', $posX + 17, $posY, -170);
-$pdf->SetY($posY + 25);
+$qrInfo = @getimagesize('qrtemp.png');
+if ($qrInfo) {
+	// Mismo escalado que -170 dpi, pero calculado para poder centrar el QR
+	$qrAncho = $qrInfo[0] * 25.4 / 170;
+	$qrAlto  = $qrInfo[1] * 25.4 / 170;
+	$qrX = ($pdf->GetPageWidth() - $qrAncho) / 2;
+	$pdf->Image('qrtemp.png', $qrX, $posY, $qrAncho, $qrAlto);
+	$pdf->SetY($posY + $qrAlto);
+}
 $pdf->Ln();
 $pdf->setX(2);
 $pdf->SetFont('Arial', '', 7);

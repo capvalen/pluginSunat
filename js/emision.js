@@ -1,5 +1,10 @@
 $.undMap = { GLI: 'GAL', LTR: 'LTR', NIU: 'UND', KGM: 'KG', GRM: 'GR', CAN: 'LATA', PA: 'PK', BAG: 'SBR', BO: 'BOT', BX: 'CAJ', ZZ: '-' };
-
+// Devuelve el idLocal del usuario (cookie ckIdLocal); si no existe, 1 (principal)
+function obtenerIdLocal() {
+	var m = document.cookie.match(/(?:^|;\s*)ckIdLocal=(\d+)/);
+	var id = m ? parseInt(m[1], 10) : 1;
+	return (id > 0) ? id : 1;
+}
 $(document).ready(function(){
 	$.creditos=[];
 
@@ -26,8 +31,6 @@ function poblarSelectorSeries() {
 	$sel.find('option:not([value=series])').remove();
 	$sel.append('<option id="optBoleta" value="' + s.serieBoleta + '">' + s.serieBoleta + '</option>');
 	$sel.append('<option id="optFactura" value="' + s.serieFactura + '">' + s.serieFactura + '</option>');
-	/* $sel.append('<option id="optOpcional" value="' + s.serieOpcional + '">' + s.serieOpcional + '</option>');
-	$sel.append('<option id="optOpcional2" value="' + s.serieOpcional2 + '">' + s.serieOpcional2 + '</option>'); */
 	if ($.tipoSerie === 'boleta') {
 		$('#optBoleta').prop('selected', true);
 		$('#optFactura').prop('disabled', true);
@@ -241,7 +244,7 @@ $('#btnEmitirBoletav2').click(function() {
 				razon='Cliente sin documento';
 			}
 			
-			$.ajax({url: 'php/insertarBoleta.php', type: 'POST', data: { emitir: 3, queSerie: $('#sltSeriesBoleta').val(), dniRUC: dniRc, razonSocial: razon, cliDireccion: $('#txtDireccionBoleta').val(),jsonProductos: jsonProductos, jsonCliente:jsonCliente, fecha: $('#txtFechaComprobante').val(), creditos: $.creditos }}).done(function(resp) {
+			$.ajax({url: 'php/insertarBoleta.php', type: 'POST', data: { emitir: 3, queSerie: $('#sltSeriesBoleta').val(), dniRUC: dniRc, razonSocial: razon, cliDireccion: $('#txtDireccionBoleta').val(),jsonProductos: jsonProductos, jsonCliente:jsonCliente, fecha: $('#txtFechaComprobante').val(), creditos: $.creditos, idLocal: obtenerIdLocal() }}).done(function(resp) {
 				console.log(resp)
 				$.jTicket = JSON.parse(resp); console.log( $.jTicket );
 				if($.jTicket.length >=1){
@@ -325,7 +328,7 @@ $('#btnEmitirFacturav2').click(function() {
 			dniRc='00000000';
 			razon='Cliente sin documento';
 		}
-		$.ajax({url: 'php/insertarBoleta.php', type: 'POST', data: { emitir: 1, queSerie: $('#sltSeriesBoleta').val(), dniRUC: dniRc, razonSocial: razon, cliDireccion: $('#txtDireccionBoleta').val(), jsonProductos: jsonProductos, jsonCliente: jsonCliente, fecha: $('#txtFechaComprobante').val(), creditos: ($.creditos) }}).done(function(resp) {
+		$.ajax({url: 'php/insertarBoleta.php', type: 'POST', data: { emitir: 1, queSerie: $('#sltSeriesBoleta').val(), dniRUC: dniRc, razonSocial: razon, cliDireccion: $('#txtDireccionBoleta').val(), jsonProductos: jsonProductos, jsonCliente: jsonCliente, fecha: $('#txtFechaComprobante').val(), creditos: ($.creditos), idLocal: obtenerIdLocal() }}).done(function(resp) {
 			console.log(resp)
 			$.jTicket = JSON.parse(resp); console.log( $.jTicket );
 			if($.jTicket.length >=1){

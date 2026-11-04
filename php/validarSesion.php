@@ -30,6 +30,10 @@ if ($row['idUsuario']>=1){
 		setcookie('ckidUsuario', $row['idUsuario'], $expira, '/');
 		setcookie('ckUsuario', $row['usuNick'], $expira, '/');
 
+		// Local del usuario: si no tiene asignado se usa 1 (principal) por defecto
+		$idLocal = (isset($row['idLocal']) && $row['idLocal'] > 0) ? $row['idLocal'] : 1;
+		setcookie('ckIdLocal', $idLocal, $expira, '/');
+
 		$sqlConf = "SELECT `idConf`, `confVariable`, `confValor` FROM `configuracion` where 1;";
 		$resultadoConf=$esclavo->query($sqlConf);
 		while($rowConf=$resultadoConf->fetch_assoc()){ 

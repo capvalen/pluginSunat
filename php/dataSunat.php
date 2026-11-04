@@ -55,8 +55,8 @@ function consultarDNI($dni, $token_dni){
 	$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 	curl_close($ch);
 	
-	// Si no es 200, devolver fila vacía
-	if ($httpCode !== 200) { return filaVacia(); }
+	// Si no es 200 (success), ni 201 (nuevo registro), devolver fila vacía
+	if ($httpCode !== 200 && $httpCode !== 201) { return filaVacia(); }
 	
 	// Decodificar JSON
 	$data = json_decode($response, true);
@@ -94,45 +94,43 @@ function filaVacia() {
 	);
 }
 function consultarRUC($ruc, $token) {
-	$url = "https://dniruc.apisperu.com/api/v1/ruc/{$ruc}?token={$token}";
+	$url = "https://ww3.sunat.gob.pe/ol-ti-itfisdenreg/itfisdenreg.htm?accion=obtenerDatosRuc&nroRuc={$ruc}";
 	
 	$ch = curl_init();
 	curl_setopt($ch, CURLOPT_URL, $url);
 	curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-	curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+	curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true);
 	curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-	
-	// Agregar header Content-Type: application/json
-	curl_setopt($ch, CURLOPT_HTTPHEADER, array(
-			'Content-Type: application/json'
-	));
 	
 	$response = curl_exec($ch);
 	
 	if (curl_errno($ch)) {
-			curl_close($ch);
-			return filaVaciaRUC();
+		curl_close($ch);
+		return filaVaciaRUC();
 	}
 	
 	$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 	curl_close($ch);
 	
-	if ($httpCode !== 200) {
+	if ($httpCode !== 200 && $httpCode !== 201) {
 		return filaVaciaRUC();
 	}
 	
 	$data = json_decode($response, true);
-	//var_dump($data);
 	
-	if (isset($data['message']) && $data['message'] === 'No se encontraron resultados.') {
+	// Verificar si hay error en la respuesta
+	if (isset($data['error'])) {
 		return filaVaciaRUC();
-	}  
+	}
 	
-	if (isset($data['razonSocial'])) {
+	// Verificar si la respuesta es exitosa y tiene lista de datos
+	if (isset($data['message']) && $data['message'] === 'success' && isset($data['lista'][0])) {
+		$item = $data['lista'][0];
+		$domicilio = trim($item['direstablecimiento']) . ' ' . trim($item['desdistrito']) . ' ' . trim($item['desprovincia']) . ' ' . trim($item['desdepartamento']);
 		return array(
-			"razon_social" => limpiarTexto($data['razonSocial']),
-			"domicilio_fiscal" => isset($data['direccion']) ? limpiarTexto($data['direccion']) : '',
-			"activo" => (isset($data['estado']) && $data['estado'] === 'ACTIVO') ? 'ACTIVO' : 'INACTIVO'
+			"razon_social" => limpiarTexto($item['apenomdenunciado']),
+			"domicilio_fiscal" => limpiarTexto($domicilio),
+			"activo" => 'ACTIVO'
 		);
 	}
 	

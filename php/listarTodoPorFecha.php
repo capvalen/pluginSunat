@@ -5,6 +5,10 @@ include __DIR__. "/conexion.php";
 $comprobantes = [1, 3, 12];
 $numInterno = 0; $numBoletas =0; $numFacturas = 0; $numDebito=0; $numCredito=0; $sumIgv =0; $sumTotales=0; $sumBajas=0;
 
+// Local del usuario logueado (cookie ckIdLocal); si no existe se usa 1 (principal)
+$idLocal = (isset($_COOKIE['ckIdLocal']) && $_COOKIE['ckIdLocal'] > 0) ? intval($_COOKIE['ckIdLocal']) : 1;
+$filtroLocal = " `idLocal` = {$idLocal} ";
+
 $select = "SELECT `idComprobante`, `factTipoDocumento`, case `factTipoDocumento` when 1 then 'Factura' when 3 then 'Boleta' when 4 then 'Nota de Crédito' when 5 then 'Nota de Débito' when 0 then 'Interno' when -1 then 'Proforma' end as 'queDoc', `factSerie`, `factCorrelativo`, `tipOperacion`, `fechaEmision`, `horaEmision`, `fechaVencimiento`, `codLocalEmisor`, `tipDocUsuario`, `dniRUC`, lower(`razonSocial`) as razonSocial, `tipoMoneda`, `costoFinal`, `IGVFinal`, `totalFinal`, `sumDescTotal`, `sumOtrosCargos`, `sumTotalAnticipos`, `sumImpVenta`, `ublVersionId`, `customizationId`, `ideTributo`, `nomTributo`, `codTipTributo`, `mtoBaseImponible`, `mtoTributo`, `codLeyenda`, `desLeyenda`, comprobanteEmitido, case `comprobanteEmitido` when 1 then 'Generar XML' when 0 then 'Sin emitir' when '2' then 'De baja' when '3' then 'Enviado a SUNAT' when 4 then 'Borrado' end as comprobanteEmitidoDescr, `comprobanteFechado`, `cliDireccion`, `motivoBaja`, esContado, adelanto, observaciones, notificadoBaja FROM `fact_cabecera` ";
 if (isset($_POST['texto']) && $_POST['texto']<>'' ):
 	$texto = $_POST['texto'];
@@ -12,11 +16,11 @@ if (isset($_POST['texto']) && $_POST['texto']<>'' ):
 		$partes = explode('-', $texto, 2);
 		$serie = trim($partes[0]);
 		$correlativo = ltrim(trim($partes[1]), '0') ?: '0';
-		$sql = $select . " WHERE `factSerie` = '{$serie}' AND `factCorrelativo` = '{$correlativo}';";
+		$sql = $select . " WHERE `factSerie` = '{$serie}' AND `factCorrelativo` = '{$correlativo}' AND {$filtroLocal};";
 	} elseif (is_numeric($texto) && strlen($texto) >= 8) {
-		$sql = $select . " WHERE `dniRUC` = '{$texto}';";
+		$sql = $select . " WHERE `dniRUC` = '{$texto}' AND {$filtroLocal};";
 	} else {
-		$sql = $select . " WHERE razonSocial LIKE '%{$texto}%';";
+		$sql = $select . " WHERE razonSocial LIKE '%{$texto}%' AND {$filtroLocal};";
 	}
 
 else:
@@ -28,10 +32,10 @@ else:
 			$fecha2 = $_POST['fecha'];
 		}
 
-		$sql = $select . " WHERE  `fechaEmision` between '{$fecha}' and '{$fecha2}';";
+		$sql = $select . " WHERE  `fechaEmision` between '{$fecha}' and '{$fecha2}' AND {$filtroLocal};";
 	} else {
 		$fecha = date('Y-m-d');
-		$sql = $select . " WHERE  `fechaEmision` = '{$fecha}';";
+		$sql = $select . " WHERE  `fechaEmision` = '{$fecha}' AND {$filtroLocal};";
 	}
 
 endif;

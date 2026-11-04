@@ -494,8 +494,11 @@
 				
 			},
 			guardar(){
-				let cabecera = { tipo: this.tipoVenta, serie: this.serie, fecha: moment().format('YYYY-MM-DD') }
-				axios.post('../php/insertarBoleta_v4.php', {empresa: this.empresa, cliente: this.clienteActual, cabecera: cabecera, jsonProductos: this.canasta
+				// idLocal del usuario (cookie ckIdLocal); si no existe, 1 (principal)
+				let mId = document.cookie.match(/(?:^|;\s*)ckIdLocal=(\d+)/);
+				let idLocal = (mId && parseInt(mId[1], 10) > 0) ? parseInt(mId[1], 10) : 1;
+				let cabecera = { tipo: this.tipoVenta, serie: this.serie, fecha: moment().format('YYYY-MM-DD'), idLocal: idLocal }
+				axios.post('../php/insertarBoleta_v4.php', {empresa: this.empresa, cliente: this.clienteActual, cabecera: cabecera, jsonProductos: this.canasta, idLocal: idLocal
 				})
 				.then((response)=>{ console.log( response.data );
 					let jTicket = response.data;

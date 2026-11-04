@@ -22,12 +22,11 @@ $nomArchivo = basename($_SERVER['PHP_SELF']); ?>
 				</div>
 			</li>
 		<?php if($_COOKIE['ckPower']=='1' ): ?>
-			<li class="nav-item dropdown <?php if($nomArchivo =='productos.php' || $nomArchivo =='compras.php') echo 'active'; ?>">
+			<li class="nav-item dropdown <?php if($nomArchivo =='productos.php' || $nomArchivo =='compras.php' || $nomArchivo =='configuraciones.php') echo 'active'; ?>">
 				<a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 					<i class="bi bi-gear"></i> Configuraciones
 				</a>
 				<div class="dropdown-menu" aria-labelledby="navbarDropdown">
-    		  <!-- <a class="dropdown-item" href="#!" id="btnModificarSerie"><i class="icofont-tag"></i> Modificar serie</a> -->
 					<a class="dropdown-item" href="compras.php"><i class="icofont-sale-discount"></i> Compras</a>
 					<a class="dropdown-item" href="productos.php" id=""><i class="icofont-hotel"></i> Productos</a>
 					<a class="dropdown-item d-none" href="#!" id="btnModificarPrecios"><i class="icofont-infinite"></i> Modificar precios</a>
@@ -35,6 +34,7 @@ $nomArchivo = basename($_SERVER['PHP_SELF']); ?>
 					<a class="dropdown-item " href="#!" id="btnModificarUsuarios"><i class="icofont-group"></i> Usuarios</a>
 					<a class="dropdown-item " href="#!" id="btnVaciarBandeja"><i class="icofont-infinite"></i> Vaciar bandeja</a>
 					<a class="dropdown-item " href="envioFactura.php" id="btnEnviarFactura"><i class="icofont-paper"></i> Enviar facturas</a>
+					<a class="dropdown-item " href="configuraciones.php"><i class="bi bi-sliders"></i> Valores del sistema</a>
 					
 				</div>
 			</li>

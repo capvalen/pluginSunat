@@ -1,6 +1,7 @@
 <?php
 include 'php/conexion.php';
 include "generales.php";
+include 'php/localActual.php';
 //var_dump($_COOKIE); die();
 if( !isset($_COOKIE['ckidUsuario']) ){ header("Location: index.php");
 	die(); }
@@ -40,6 +41,7 @@ if( !isset($_COOKIE['ckidUsuario']) ){ header("Location: index.php");
 			<div class="col ml-4">
 				<h3 class="display-4" style="font-size: 2.5rem;">Facturación Electrónica</h3>
 				<small class="text-muted"><i class="bi bi-person"></i> Usuario: <?= strtoupper($_COOKIE['ckAtiende']); ?></small>
+				<small class="text-muted ml-3"><i class="bi bi-shop"></i> Local: <?= htmlspecialchars(obtenerNombreLocal($cadena) ?: 'Principal'); ?></small>
 				<div class="row d-flex ">
 					<div class="col-sm-3"><small class="text-muted"><i class="bi bi-calendar2-event"></i> Filtro por fecha</small><input type="date" class="form-control text-center" id="fechaFiltro" onchange="$('#txtFiltro').val('');filtrarTablaHtml()"></div>
 					<div class="col-sm-3"><small class="text-muted"><i class="bi bi-funnel"></i> Filtro por comprobante, Cliente</small><input type="text" autocomplete="off" class="form-control" id="txtFiltro"></div>
@@ -133,32 +135,6 @@ if( !isset($_COOKIE['ckidUsuario']) ){ header("Location: index.php");
 				<button class="btn btn-block btn-outline-primary my-3" id="btnEmitirBoleta">Emitir Boleta de Venta</button>
 				<button class="btn btn-block btn-outline-primary my-3">Generar Nota de Crédito</button>
 				<button class="btn btn-block btn-outline-primary my-3">Generar Nota de Pedido</button>
-			</div>
-		</div>
-	</div>
-</div>
-
-<!-- Modal para empezar Modificar las series -->
-<div class="modal fade" id="modalModSerie" tabindex="-1" role="dialog">
-	<div class="modal-dialog modal-dialog-centered" role="document">
-		<div class="modal-content">
-			<div class="modal-header">
-				<h5 class="modal-title">Modificar series</h5>
-				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
-					<span aria-hidden="true">&times;</span>
-				</button>
-			</div>
-			<div class="modal-body">
-				<label for="">Serie de Boletas:</label>
-				<input type="text" class="form-control text-center" id="txtSerieBoleta">
-				<label for="">Serie de Facturas:</label>
-				<input type="text" class="form-control text-center" id="txtSerieFactura">
-				<label for="">Serie de Interna:</label>
-				<input type="text" class="form-control text-center" id="txtSerieInterna">
-			</div>
-			<div class="modal-footer">
-				<p class="text-danger d-none" id="pError2"></p>
-				<button type="button" class="btn btn-primary" id="btnUpdateSeries">Actualizar series</button>
 			</div>
 		</div>
 	</div>
@@ -492,36 +468,6 @@ $('#padreTablaPrincipal').on('click', '.imprTicketFuera', function (e) {
 		let token = btoa(serie+'-'+correlativo)
 		window.open('./ticket.php?serie='+serie+'&correlativo='+correlativo+'&token='+token, '_blank');
 	<?php } ?>
-});
-$('#btnModificarSerie').click(function() {
-	var cargarSeries = function(s) {
-		$('#txtSerieBoleta').val(s.serieBoleta);
-		$('#txtSerieFactura').val(s.serieFactura);
-		$('#txtSerieInterna').val(s.serieOpcional);
-		$('#modalModSerie').modal('show');
-	};
-	if ($.series && $.series.length) {
-		cargarSeries($.series[0]);
-	} else {
-		$.ajax({url: 'llamarSeries.php', type: 'POST'}).done(function(resp) {
-			$.series = JSON.parse(resp);
-			if ($.series.length) cargarSeries($.series[0]);
-		});
-	}
-});
-$('#btnUpdateSeries').click(function() {
-	$('#pError2').addClass('d-none')
-	if( $('#txtSerieBoleta').val()=='' || $('#txtSerieFactura').val()=='' || $('#txtSerieInterna').val()=='' ){
-		$('#pError2').removeClass('d-none').text('Ambos campos deben estar rellenados');
-	}else{
-		$.ajax({url: 'updateSeries.php', type: 'POST', data: { serFact: $('#txtSerieFactura').val(), serBol: $('#txtSerieBoleta').val(), serInt: $('#txtSerieInterna').val() }}).done(function(resp) {
-			if( resp =='ok' ){
-				$('#modalModSerie').modal('hide');
-			}else{
-				$('#pError2').removeClass('d-none').text('Hubo un error interno al guardar los datos');
-			}
-		});
-	}
 });
 $('#padreTablaPrincipal').on('click', '.imprA4Fuera', function (e) {
 	console.log('a4')

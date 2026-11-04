@@ -1,3 +1,14 @@
+-- 1.28
+ALTER TABLE `fact_series` ADD `serieOpcional2` VARCHAR(10) NULL DEFAULT '' AFTER `serieOpcional`;
+ALTER TABLE `fact_series` ADD `idLocal` INT NOT NULL COMMENT '1 para principal' AFTER `id`;
+UPDATE `fact_series` SET `idLocal` = '1' WHERE `fact_series`.`id` = 1; 
+--Por cada local agregar la serie factura, boleta, nota de credito y nota de debito, con el idLocal correspondiente
+ALTER TABLE `fact_series` DROP `serieOpcional`, DROP `serieOpcional2`;
+ALTER TABLE `usuario` ADD `idLocal` INT NOT NULL AFTER `usuActivo`;
+UPDATE `usuario` SET `idLocal` = '1' WHERE `usuario`.`idUsuario` = 1; 
+update `fact_cabecera` set idLocal = 1 where 1;
+ALTER TABLE `configuracion` MODIFY `confValor` TEXT NOT NULL;
+
 -- 1.27
 UPDATE `configuracion` SET `confValor` = '1.26' WHERE `confValor` = 'version'; 
 ALTER TABLE `fact_detalle` CHANGE `tipAfeIGV` `tipAfeIGV` FLOAT NULL DEFAULT '10.5'; 
