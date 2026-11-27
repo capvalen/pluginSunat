@@ -1,4 +1,4 @@
-<?php 
+<?php
 date_default_timezone_set('America/Lima');
 include __DIR__.'/conexion.php';
 include __DIR__.'/../generales.php';
@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
 	exit;
 }
 
-$_POST = json_decode(file_get_contents('php://input'),true); 
+$_POST = json_decode(file_get_contents('php://input'),true);
 //var_dump( $_POST); die();
 
 // Local que emite el comprobante: de la petición, la cookie o 1 (principal)
@@ -59,17 +59,40 @@ if( $_POST['cabecera']['fecha']== $hoy->format('Y-m-d') ){
 	$fecha = "'{$_POST['cabecera']['fecha']}'";
 }
 
-$productos= $_POST['jsonProductos'];
-$afectos=0; $exonerados=0;
-$sumaTotal =0;
-for ($i=0; $i < count($productos) ; $i++) { 
-	if( $productos[$i]['afecto']=='1' ){
-		$afectos = $afectos + ( $productos[$i]['cantidad']*$productos[$i]['precio'] );
-	}else{
-		$exonerados= $exonerados + ( $productos[$i]['cantidad']*$productos[$i]['precio'] );
+// Productos recibidos desde Vue.
+$productos = $_POST['jsonProductos'] ?? [];
+if (!is_array($productos)) {
+	http_response_code(400);
+	echo json_encode(['error' => 'La lista de productos no es válida.']);
+	exit;
+}
+
+// Normalizar cantidades, precios y subtotales una sola vez.
+// Los mismos valores normalizados se utilizan para la cabecera y los detalles.
+$afectos = 0;
+$exonerados = 0;
+$sumaTotal = 0;
+
+foreach ($productos as $i => &$producto) {
+	$cantidad = (float) ($producto['cantidad'] ?? 0);
+	$precio = (float) ($producto['precio'] ?? 0);
+	$subTotal = round($cantidad * $precio, 2);
+
+	$producto['cantidad'] = $cantidad;
+	$producto['precio'] = $precio;
+	$producto['subTotal'] = $subTotal;
+
+	if (($producto['afecto'] ?? '1') === '1' || ($producto['afecto'] ?? '1') == 1) {
+		$afectos += $subTotal;
+	} else {
+		$exonerados += $subTotal;
 	}
 }
-$totalNormal = round($afectos+$exonerados,2);
+unset($producto);
+
+$afectos = round($afectos, 2);
+$exonerados = round($exonerados, 2);
+$totalNormal = round($afectos + $exonerados, 2);
 $sumaTotal = round($totalNormal-$descuentos,2);
 $baseTotal = round(($afectos-$descuentos)/ $porcentajeIGV1 ,2);
 $igvTotal = round(($afectos-$descuentos)-$baseTotal,2);
@@ -100,7 +123,7 @@ $filasCorrelativo = $resultadoCorrelativo->num_rows;
 if($filasCorrelativo==0){
 	$correlativo='00000001';
 }else{
-	$rowCorrelativo=$resultadoCorrelativo->fetch_assoc(); 
+	$rowCorrelativo=$resultadoCorrelativo->fetch_assoc();
 	$correlativo = $rowCorrelativo['contador'];
 }
 
@@ -108,15 +131,15 @@ $factura =  $serie.'-'.$correlativo;
 $nombreArchivo = $_POST['empresa']['ruc'].$caso.$factura ;
 
 $sql="INSERT INTO `fact_cabecera`(`factTipoDocumento`, `factSerie`, `factCorrelativo`, `fechaEmision`, `horaEmision`, `tipDocUsuario`,
- `dniRUC`, `razonSocial`,
- `factExonerados`, `costoFinal`, `IGVFinal`, `totalFinal`,`sumDescTotal`,`sumImpVenta`, `mtoBaseImponible`, `mtoTributo`, `desLeyenda`,
-  `comprobanteEmitido`, `comprobanteFechado`, `cliDireccion`, `factPlaca`, `esContado`,
-		`adelanto`, `observaciones`, `idLocal`) 
+`dniRUC`, `razonSocial`,
+`factExonerados`, `costoFinal`, `IGVFinal`, `totalFinal`,`sumDescTotal`,`sumImpVenta`, `mtoBaseImponible`, `mtoTributo`, `desLeyenda`,
+`comprobanteEmitido`, `comprobanteFechado`, `cliDireccion`, `factPlaca`, `esContado`,
+`adelanto`, `observaciones`, `idLocal`)
 VALUES ({$_POST['cabecera']['tipo']},'{$serie}','{$correlativo}',{$fecha}, curtime(),{$tipoDoc},
-	'{$_POST['cliente']['dni']}', ?,
-	{$exonerados}, {$baseTotal}, {$igvTotal}, {$sumaTotal}, {$descuentos}, {$totalNormal}, {$baseTotal}, {$igvTotal}, '{$letras}',
-	1,now(), ?, '', {$_POST['cliente']['contado']},
-	{$_POST['cliente']['adelanto']}, ?, {$idLocal} );";
+'{$_POST['cliente']['dni']}', ?,
+{$exonerados}, {$baseTotal}, {$igvTotal}, {$sumaTotal}, {$descuentos}, {$totalNormal}, {$baseTotal}, {$igvTotal}, '{$letras}',
+1,now(), ?, '', {$_POST['cliente']['contado']},
+{$_POST['cliente']['adelanto']}, ?, {$idLocal} );";
 
 $resultado=$cadena->prepare($sql);
 //El nombre del cliente se jala de arriba ya formateado
@@ -133,7 +156,7 @@ if($_POST['cliente']['contado']=='2'){
 	$resultadoCredito = $cadena->query($sqlCredito);
 }
 
-$sqlProd  =''; 
+$sqlProd  ='';
 //var_dump(count($productos)); die();
 for ($i=0; $i < count($productos) ; $i++) {
 	if( $productos[$i]['subTotal']<>0 && floatval($productos[$i]['subTotal'])>0){
@@ -149,20 +172,20 @@ for ($i=0; $i < count($productos) ; $i++) {
 			$codigoIGV='1000'; $nomTributo ='IGV'; $tipAfecto=10;
 		}else{
 			$exonerado = round($prec,2);
-			$subTo = $exonerado;
+			$subTo = round($canti * $prec, 2);
 			$costoUnit = $exonerado;
 			$igvUnit= 0;
 			$valorUnit = round($costoUnit*$canti,2);
 			$igvCant= 0;
 			$codigoIGV='9997'; $nomTributo ='EXO'; $tipAfecto=20;
 		}
-		
+
 		$sqlProd = "INSERT INTO `fact_detalle`(`codItem`, `idCabecera`,`facSerieCorre`, `codUnidadMedida`, `cantidadItem`, `codProducto`, `descripcionItem`,
 		`valorUnitario`, `valorExonerado`, `igvUnitario`, `mtoIgvItem`, `valorItem`, `mtoPrecioVenta`, `mtoValorVenta`, `codTriIGV`, `nomTributoIgvItem`, `tipAfeIGV`, `fechaEmision`, `idGravado`, `idProducto`, `porIgvItem`) VALUES
-		 (null, {$idFactura}, concat('{$serie}','-','{$correlativo}'), '{$productos[$i]['unidadSunat']}', {$canti}, {$i}, '{$productos[$i]['nombre']}',
-		 {$costoUnit}, {$exonerado}, {$igvUnit}, {$igvCant}, {$valorUnit},{$subTo},{$valorUnit}, {$codigoIGV}, '{$nomTributo}', {$tipAfecto}, now(), {$productos[$i]['afecto']}, {$productos[$i]['id']}, {$porcentajeIGV});";
-		 //echo $sqlProd;
-		 $cadena->query($sqlProd);
+		(null, {$idFactura}, concat('{$serie}','-','{$correlativo}'), '{$productos[$i]['unidadSunat']}', {$canti}, {$i}, '{$productos[$i]['nombre']}',
+		{$costoUnit}, {$exonerado}, {$igvUnit}, {$igvCant}, {$valorUnit},{$subTo},{$valorUnit}, {$codigoIGV}, '{$nomTributo}', {$tipAfecto}, now(), {$productos[$i]['afecto']}, {$productos[$i]['id']}, {$porcentajeIGV});";
+		//echo $sqlProd;
+		$cadena->query($sqlProd);
 
 		if ($productos[$i]['unidadSunat'] <> 'ZZ'){ //si es diferente a servicio
 			//actualiza stock
@@ -178,7 +201,7 @@ for ($i=0; $i < count($productos) ; $i++) {
 }
 
 
-# Generando los archivos txt para sunat 
+# Generando los archivos txt para sunat
 $sqlCabeza="SELECT * from `fact_cabecera` where idComprobante={$idCabecera}; "; //factSerie = '{$serie}' and factCorrelativo='{$correlativo}' //echo $sqlCabeza;
 $resultadoCabeza=$cadena->query($sqlCabeza);
 $filasCabeza = $resultadoCabeza->num_rows;
@@ -194,7 +217,7 @@ if($filasCabeza==1){
 	}
 	$igvFin = str_replace (',', '',number_format($rowC['IGVFinal'],2));
 	$totFin = str_replace (',', '',number_format($rowC['totalFinal'],2));
-	
+
 	$lineaCabeza = $rowC['tipOperacion'].$separador.$rowC['fechaEmision'].$separador.$rowC['horaEmision'].$separador.$rowC['fechaVencimiento'].$separador. $domicilioFiscal.$separador. $tipoDoc.$separador.$rowC['dniRUC'].$separador.$rowC['razonSocial']. $separador.$rowC['tipoMoneda'].$separador. $igvFin.$separador. $costo.$separador. $totFin . $separador. $descuento.$separador. $sumaCargos.$separador.$anticipos. $separador. $totFin.$separador.$versionUbl.$separador. $customizacion.$separador;
 	//echo $lineaCabeza;
 	//$dire= $_POST['empresa']['facturador'] . "\sunat_archivos\sfs\DATA/";
@@ -217,10 +240,10 @@ $lineaDetalle ='';
 $sqlDetalle="SELECT fd.*, u.undCorto FROM `fact_detalle` fd inner join unidades u on u.undSunat = codUnidadMedida
 WHERE idCabecera={$idCabecera};"; //`facSerieCorre` ='{$serie}-{$correlativo}'
 $resultadoDetalle=$cadena->query($sqlDetalle);
-while($rowD=$resultadoDetalle->fetch_assoc()){ 
+while($rowD=$resultadoDetalle->fetch_assoc()){
 
 	$unidad = $rowD['codUnidadMedida'];
-	
+
 	$valorFin = str_replace (',', '',number_format($rowD['valorUnitario'],2));
 	$igvSubFin = str_replace (',', '',number_format($rowD['igvUnitario'],2));
 	$valorSubFin = str_replace (',', '',number_format($rowD['valorItem'],2));
@@ -230,7 +253,7 @@ while($rowD=$resultadoDetalle->fetch_assoc()){
 		$lineaDetalle =  $lineaDetalle . $unidad.$separador.$rowD['cantidadItem']. $separador.$i.$separador. $rowD['codProductoSUNAT'].$separador.$rowD['descripcionItem'].$separador. $valorFin. $separador. round($igvSubFin*$rowD['cantidadItem'],2) .$separador. $rowD['codTriIGV'] .$separador. $rowD['mtoIgvItem'].$separador. $valorSubFin.$separador. $rowD['nomTributoIgvItem'].$separador. $rowD['codTipTributoIgvItem'] .$separador.$rowD['tipAfeIGV']. $separador. $rowD['porIgvItem'] .$separador. $rowD['codTriISC'] . $separador. $rowD['mtoIscItem'] . $separador. $rowD['mtoBaseIscItem'] . $separador. $rowD['nomTributoIscItem'] .$separador . $rowD['codTipTributoIscItem'] .$separador . $rowD['tipSisISC'] .$separador. $rowD['porIscItem']. $separador. $rowD['codTriOtroItem']. $separador. $tributoOtro .$separador. $tributoOtroItem .$separador.$baseOtroItem .$separador.$rowD['codTipTributoIOtroItem'] . $separador. $rowD['porTriOtroItem'] .$separador. $bolsas.$separador. round($rowD['mtoPrecioVenta']/$rowD['cantidadItem'],2) . $separador. $rowD['mtoValorVenta']. $separador. $rowD['mtoValorReferencialUnitario']. $separador."\n";
 	}else{
 		$lineaDetalle =  $lineaDetalle . $unidad.$separador.$rowD['cantidadItem']. $separador.$i.$separador. $rowD['codProductoSUNAT'].$separador.$rowD['descripcionItem'].$separador. $valorFin. $separador. "0.00" .$separador. $rowD['codTriIGV'] .$separador. $rowD['mtoIgvItem'].$separador. $valorSubFin .$separador. $rowD['nomTributoIgvItem'].$separador. $rowD['codTipTributoIgvItem'] .$separador.$rowD['tipAfeIGV']. $separador. $rowD['porIgvItem'] .$separador. $rowD['codTriISC'] . $separador. $rowD['mtoIscItem'] . $separador. $rowD['mtoBaseIscItem'] . $separador. $rowD['nomTributoIscItem'] .$separador . $rowD['codTipTributoIscItem'] .$separador . $rowD['tipSisISC'] .$separador. $rowD['porIscItem']. $separador. $rowD['codTriOtroItem']. $separador. $tributoOtro .$separador. $tributoOtroItem .$separador.$baseOtroItem .$separador.$rowD['codTipTributoIOtroItem'] . $separador. $rowD['porTriOtroItem'] .$separador. $bolsas.$separador. $precProducto . $separador. $rowD['valorItem']. $separador. $rowD['mtoValorReferencialUnitario']. $separador."\n";
-		
+
 	}
 
 
@@ -262,7 +285,7 @@ if($_POST['empresa']['crearArchivo']==1 && $soy!='NOTA DE PEDIDO' ){
 	fwrite($fTributo, "{$tributo}");
 	fclose($fTributo);
 
-	/* ************ INICIO AL CONTADO *************** */		
+	/* ************ INICIO AL CONTADO *************** */
 	if($_POST['cabecera']['tipo']==1 ): //solo Facturas
 		if( $_POST['cliente']['contado']==1 ){ // 1 = contado
 			$contado = "Contado" . $separador . 0 . $separador . $monedaC . $separador;
@@ -274,8 +297,8 @@ if($_POST['empresa']['crearArchivo']==1 && $soy!='NOTA DE PEDIDO' ){
 			fclose($fFecha);
 		}
 		$fContado = fopen("{$directorio}{$nombreArchivo}.pag", "w");
-		fwrite($fContado, "{$contado}");
-		fclose($fContado);
+	fwrite($fContado, "{$contado}");
+	fclose($fContado);
 	endif;
 	/* ************ FIN DE AL CONTADO *************** */
 }
@@ -288,7 +311,7 @@ $filas=array();
 $filas = array(
 	'cliente' =>
 	array ( 'rucEmisor'=> $_POST['empresa']['ruc'], 'tipoComprobante' => $_POST['cabecera']['tipo'], 'serie'=> $serie , 'correlativo'=> $correlativo, 'queSoy'=> $soy, 'letras'=> $letras, 'tipoCliente'=>$tipoDoc, 'ruc'=>$_POST['cliente']['dni'], 'razonSocial'=>$_POST['cliente']['razon'], 'fechaEmision'=> $rowC['fechaEmision'], 'exonerado'=> $exonerados,  'descuento'=> $descuento, 'costoFinal'=> $costo, 'igvFinal'=> $igvFin, "totalFinal" => $totFin, 'direccion'=> $rowC['cliDireccion'], "placa"=> ''),
-	'productos' => $rowProductos
+			   'productos' => $rowProductos
 );
 
 #array_push ( $filas, listaProductos);

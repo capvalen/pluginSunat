@@ -2,6 +2,7 @@
 ALTER TABLE `fact_series` ADD `serieOpcional2` VARCHAR(10) NULL DEFAULT '' AFTER `serieOpcional`;
 ALTER TABLE `fact_series` ADD `idLocal` INT NOT NULL COMMENT '1 para principal' AFTER `id`;
 UPDATE `fact_series` SET `idLocal` = '1' WHERE `fact_series`.`id` = 1; 
+ALTER TABLE `fact_cabecera` CHANGE `idLocal` `idLocal` INT(11) NULL DEFAULT '1';
 --Por cada local agregar la serie factura, boleta, nota de credito y nota de debito, con el idLocal correspondiente
 ALTER TABLE `fact_series` DROP `serieOpcional`, DROP `serieOpcional2`;
 ALTER TABLE `usuario` ADD `idLocal` INT NOT NULL AFTER `usuActivo`;
