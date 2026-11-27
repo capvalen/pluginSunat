@@ -422,53 +422,114 @@ $('#btnEmitirBoleta').click(function() {
 $('#modalArchivoBien').on('hidden.bs.modal', function () { 
 	location.reload();
 });
-$('#padreTablaPrincipal').on('click', '.imprTicketFuera', function (e) {
-	var padre= $(this).parent()
+$('#padreTablaPrincipal').on('click', '.imprTicketFuera', async function (e) {
 
-	var caso = padre.attr('data-caso');
-	var serie = padre.attr('data-serie');
-	var correlativo = padre.attr('data-correlativo');
+	const padre = $(this).parent();
+
+	const caso = padre.attr('data-caso');
+	const serie = padre.attr('data-serie');
+	const correlativo = padre.attr('data-correlativo');
 	const tipo = padre.attr('data-tipo');
 
-	<?php if($_COOKIE['ticket']=='automatico'){ ?>
-	$.ajax({url: 'solicitarDataComprobante.php', type: 'POST', data: { caso, serie, correlativo, tipo }}).done(function(resp) {
-		console.log( resp );
-		$.jTicket = JSON.parse(resp); //console.log( $.jTicket );
-		$.ajax({url: 'http://127.0.0.1/<?= $casaHost; ?>/<?= $_COOKIE['demoFacturador']=="true" ? 'php/printDemoTicket.php' : 'printComprobante.php' ?>', type: 'POST',
-		contentType: 'application/json',
-		
-		 data: JSON.stringify ({
-			tipoComprobante: $.jTicket[0].tipoComprobante,
-			rucEmisor: $.jTicket[0].rucEmisor,
-			queEs: $.jTicket[0].queSoy,
-			serie: $.jTicket[0].serie,
-			correlativo: $.jTicket[0].correlativo,
-			tipoCliente: $.jTicket[0].tipoCliente,
-			fecha: $.jTicket[0].fechaEmision,
-			fechaLat: moment($.jTicket[0].fechaEmision, 'YYYY-MM-DD').format('DD/MM/YYYY'),
-			cliente: $.jTicket[0].razonSocial,
-			docClient: $.jTicket[0].ruc,
-			monedas: $.jTicket[0].letras,
-			descuento: parseFloat($.jTicket[0].descuento).toFixed(2),
-			costoFinal: parseFloat($.jTicket[0].costoFinal).toFixed(2),
-			igvFinal: parseFloat($.jTicket[0].igvFinal).toFixed(2),
-			totalFinal: parseFloat($.jTicket[0].totalFinal).toFixed(2),
-			productos: $.jTicket[1],
-			direccion:$.jTicket[0].direccion,
-			exonerado: parseFloat($.jTicket[0].exonerado).toFixed(2),
-			observaciones: $.jTicket[0].observaciones
-			/* placa: $.jTicket[0].placa, */
-		})
-		}).done(function(resp) {
-			console.log(resp)
-			//location.reload();
-		});
-	});
-	<?php }else{ ?>
-		let token = btoa(serie+'-'+correlativo)
-		window.open('./ticket.php?serie='+serie+'&correlativo='+correlativo+'&token='+token, '_blank');
+	<?php if ($_COOKIE['ticket'] == 'automatico') { ?>
+
+	try {
+
+			// 1. Solicitar los datos del comprobante
+			const parametros = new URLSearchParams();
+
+			parametros.append('caso', caso);
+			parametros.append('serie', serie);
+			parametros.append('correlativo', correlativo);
+			parametros.append('tipo', tipo);
+
+			const resp = await axios.post(
+					'solicitarDataComprobante.php',
+					parametros
+			);
+
+			const jTicket = typeof resp.data === 'string'
+					? JSON.parse(resp.data)
+					: resp.data;
+
+			console.log('Datos del comprobante:', jTicket);
+
+			// 2. Construir el objeto para imprimir
+			const cuerpo = {
+					tipoComprobante: jTicket[0].tipoComprobante,
+					rucEmisor: jTicket[0].rucEmisor,
+					queEs: jTicket[0].queSoy,
+					serie: jTicket[0].serie,
+					correlativo: jTicket[0].correlativo,
+					tipoCliente: jTicket[0].tipoCliente,
+					fecha: jTicket[0].fechaEmision,
+
+					fechaLat: moment(
+							jTicket[0].fechaEmision,
+							'YYYY-MM-DD'
+					).format('DD/MM/YYYY'),
+
+					cliente: jTicket[0].razonSocial,
+					docClient: jTicket[0].ruc,
+					monedas: jTicket[0].letras,
+
+					descuento: parseFloat(jTicket[0].descuento).toFixed(2),
+					costoFinal: parseFloat(jTicket[0].costoFinal).toFixed(2),
+					igvFinal: parseFloat(jTicket[0].igvFinal).toFixed(2),
+					totalFinal: parseFloat(jTicket[0].totalFinal).toFixed(2),
+
+					productos: jTicket[1],
+
+					direccion: jTicket[0].direccion,
+					exonerado: parseFloat(jTicket[0].exonerado).toFixed(2),
+					observaciones: jTicket[0].observaciones,
+
+					// Datos adicionales para printComprobante.php
+					esServicio: 0,
+					ticketera: 'CAJA'
+			};
+
+			// 3. Seleccionar el archivo de impresión
+			const urlImpresion = 'http://127.0.0.1/<?= $casaHost; ?>/<?= $_COOKIE['demoFacturador'] == "true" ? 'php/printDemoTicket.php' : 'printComprobante.php' ?>';
+
+			// 4. Enviar los datos como JSON
+			const respuestaImpresion = await axios.post(
+					urlImpresion,
+					cuerpo,
+					{
+							headers: {
+									'Content-Type': 'application/json'
+							}
+					}
+			);
+
+			console.log('Respuesta de impresión:', respuestaImpresion.data);
+
+	} catch (error) {
+
+			console.error('Error en el proceso de impresión:', error);
+
+			if (error.response) {
+					console.error('Respuesta del servidor:', error.response.data);
+			}
+
+	}
+
+	<?php } else { ?>
+
+	const token = btoa(serie + '-' + correlativo);
+
+	window.open(
+			'./ticket.php?serie=' + serie +
+			'&correlativo=' + correlativo +
+			'&token=' + token,
+			'_blank'
+	);
+
 	<?php } ?>
+
 });
+
 $('#padreTablaPrincipal').on('click', '.imprA4Fuera', function (e) {
 	console.log('a4')
 	var padre= $(this).parent()
