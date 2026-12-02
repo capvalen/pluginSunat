@@ -46,6 +46,7 @@ $resultadoUnd=$esclavo->query($sqlUnd);
 			<option value="2">Exonerado</option>
 		</select>
 	</div>
+	<?php if(($_COOKIE['precioSiempreEditable'] ?? '0')=='1'): ?>
 	<div class="col-6 col-md-2">
 		<select class="selectpicker sltFiltroPrecios" data-live-search="false" id="sltFiltroPrecios" title="Precios" data-width="100%" >
 			<?php if($_COOKIE['precioLibre']==1): ?><option class="optPrecios" value="0">Libre</option><?php endif; ?>
@@ -54,6 +55,7 @@ $resultadoUnd=$esclavo->query($sqlUnd);
 			<?php if($_COOKIE['precioDescuento']==1): ?><option class="optPrecios" value="3">Descuento</option><?php endif; ?>
 		</select>
 	</div>
+	<?php endif; ?>
 	<div class="col-6 col-md-2"><input type="number" class="form-control text-center esMoneda campoPrecioUnit" id="txtPrecioPetroleo" step='0.1' min="0" value="" ></div>
 	<div class="col-6 col-md-2 d-none"><input type="number" class="form-control text-center esMoneda campoSubTotal" readonly id="txtCampoPrecioPetroleo" value="0.00" data-Exonerado="1"></div>
 </div>

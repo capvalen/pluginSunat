@@ -2,13 +2,12 @@
 	<thead>
 		<tr class="bg-success">
 			<th data-sort="string"><i class="icofont-expand-alt"></i> Fecha Emisión</th>
-			<th data-sort="string"><i class="icofont-expand-alt"></i> Fecha de Vencimiento</th>
 			<th data-sort="string"><i class="icofont-expand-alt"></i> Tipo Comp.</th>
 			<th data-sort="int"><i class="icofont-expand-alt"></i> Serie</th>
 			<th data-sort="string"><i class="icofont-expand-alt"></i> Correlativo</th>
 			<th data-sort="string"><i class="icofont-expand-alt"></i> Tipo Doc.</th>
-			<th data-sort="string"><i class="icofont-expand-alt"></i> Número</th>
-			<th data-sort="string"><i class="icofont-expand-alt"></i> Razón Social</th>
+			<th data-sort="string"><i class="icofont-expand-alt"></i> DNI/RUC</th>
+			<th data-sort="string" style="min-width: 220px;"><i class="icofont-expand-alt"></i> Razón Social</th>
 			<th data-sort="string"><i class="icofont-expand-alt"></i> Valor Exportación</th>
 			<th data-sort="string"><i class="icofont-expand-alt"></i> Base Imponible</th>
 			<th data-sort="string"><i class="icofont-expand-alt"></i> Exonerada</th>
@@ -37,7 +36,7 @@ include "conexion.php";
 
 
 $sql= "SELECT date_format(`fechaEmision`, '%d/%m/%Y') as fechaEmision, `factTipoDocumento`, FORMAT(totalFinal,2) as totalFinal, `factSerie`,`factCorrelativo`, `tipDocUsuario`, `dniRUC`, upper(`razonSocial`) as `razonSocial`, 
-`totalFinal`, `factExonerados`, `costoFinal`, `IGVFinal`, case `comprobanteEmitido` when 1 then 'Emitido' when 0 then 'Sin emitir' when '2' then 'De baja' end as comprobanteEmitidoDescr
+`totalFinal`, `factExonerados`, `costoFinal`, `IGVFinal`, case `comprobanteEmitido` when 1 then 'Emitido' when 0 then 'Sin emitir' when '2' then 'De baja' when '3' then 'Enviado a SUNAT' when 4 then 'Borrado' end as comprobanteEmitidoDescr
 FROM `fact_cabecera` WHERE `fechaEmision` BETWEEN '{$_POST['fecha1']}' and '{$_POST['fecha2']}' and factSerie<>''; ";
 $resultado=$cadena->query($sql);
 if($resultado->num_rows>=1){
@@ -47,13 +46,13 @@ while($row=$resultado->fetch_assoc()){ ?>
 
 <tr>
 	<td class="tableexport-string"> <?= $row['fechaEmision'];?> </td>
-	<td class="tableexport-string"> <?= $row['fechaEmision'];?> </td>
+	
 	<td class="tableexport-string"> 0<?= $row['factTipoDocumento'];?> </td>
 	<td> <?= $row['factSerie'];?> </td>
 	<td> <?= $row['factCorrelativo'];?> </td>
 	<td> <?= $row['tipDocUsuario'];?> </td>
 	<td class="tableexport-string"> <?= $row['dniRUC'];?> </td>
-	<td> <?= $row['razonSocial'];?> </td>
+	<td style="min-width: 220px; white-space: nowrap;"> <?= $row['razonSocial'];?> </td>
 	<td> 0.00 </td>
 	<td class="tableexport-number"> <?= str_replace(',','',$row['costoFinal']);?> </td>
 	<td> <?= str_replace(',','',number_format($row['factExonerados'],2)); ?> </td>
@@ -71,7 +70,7 @@ while($row=$resultado->fetch_assoc()){ ?>
 	<td> 0.00 </td>
 	<td> 00/00/0000 </td>
 	<td> - </td>
-	<td> <?= $row['comprobanteEmitidoDescr']; ?> </td>
+	<td style="white-space: nowrap;"> <?= $row['comprobanteEmitidoDescr']; ?> </td>
 </tr>
 <?php 
 }

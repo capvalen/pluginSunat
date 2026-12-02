@@ -164,6 +164,19 @@ for ($i=0; $i < count($productos) ; $i++) {
 
 $crearArchivo = $_COOKIE['crearArchivo'] ?? 0;
 
+// Carpeta destino de los TXT: si la petición envía la ruta del facturador
+// (como hace insertarBoleta_v4) se usa esa; si no, $dirLinux cuando existe
+// (servidor) y como último recurso la de generales.php (Windows local).
+$dire = $directorio;
+if (!empty($_POST['empresa']['facturador'])) {
+	$dire = $_POST['empresa']['facturador'] . '/sunat_archivos/sfs/DATA/';
+} elseif (!empty($dirLinux) && is_dir($dirLinux)) {
+	$dire = $dirLinux . '/sunat_archivos/sfs/DATA/';
+	if (!is_dir($dire)) {
+		@mkdir($dire, 0775, true);
+	}
+}
+
 
 # Generando los archivos txt para sunat 
 $sqlCabeza="SELECT * from `fact_cabecera` where factSerie = '{$serie}' and factCorrelativo='{$correlativo}';"; //echo $sqlCabeza;
@@ -184,9 +197,7 @@ if($filasCabeza==1){
 	//echo $lineaCabeza;
 
 	if($crearArchivo==1){
-	$archivo = fopen("{$directorio}{$nombreArchivo}.cab", "w");
-	fwrite($archivo, "{$lineaCabeza}");
-	fclose($archivo);
+	escribirArchivoSunat("{$dire}{$nombreArchivo}.cab", $lineaCabeza);
 	}
 }
 //Actualización Facturador v3
@@ -224,15 +235,11 @@ while($rowD=$resultadoDetalle->fetch_assoc()){
 //echo $lineaDetalle ;
 
 if($crearArchivo==1){
-$detalle = fopen("{$directorio}{$nombreArchivo}.det", "w");
-fwrite($detalle, "{$lineaDetalle}");
-fclose($detalle);
+escribirArchivoSunat("{$dire}{$nombreArchivo}.det", $lineaDetalle);
 
 $leyenda = $rowC['codLeyenda'].$separador. $letras .$separador;
 
-$fLeyenda = fopen("{$directorio}{$nombreArchivo}.ley", "w");
-fwrite($fLeyenda, "{$leyenda}");
-fclose($fLeyenda);
+escribirArchivoSunat("{$dire}{$nombreArchivo}.ley", $leyenda);
 
 
 
@@ -241,25 +248,19 @@ if( $exonerados >0 ){
 	$tributo = $tributo . "\n9997|EXO|VAT|".round($exonerados,2)."|0.00|";
 }
 
-$fTributo = fopen("{$directorio}{$nombreArchivo}.tri", "w");
-fwrite($fTributo, "{$tributo}");
-fclose($fTributo);
+escribirArchivoSunat("{$dire}{$nombreArchivo}.tri", $tributo);
 
 
-/* ************ INICIO AL CONTADO *************** */		
+/* ************ INICIO AL CONTADO *************** */
 if($_POST['emitir']==1 ): //solo Facturas
 	if( $_POST['jsonCliente'][0]['contado']==1 ){ // 1 = contado
 		$contado = "Contado" . $separador . 0 . $separador . $monedaC . $separador;
 	}else{
 		$contado = "Crédito" . $separador . floatval($totFin) - floatval($rowC['adelanto'])  . $separador . $monedaC . $separador;
 		$fecha = floatval($totFin) - floatval($rowC['adelanto']). $separador . $separador. $monedaC. $separador;
-		$fFecha = fopen("{$directorio}{$nombreArchivo}.dpa", "w");
-		fwrite($fFecha, "{$fecha}");
-		fclose($fFecha);
+		escribirArchivoSunat("{$dire}{$nombreArchivo}.dpa", $fecha);
 	}
-	$fContado = fopen("{$directorio}{$nombreArchivo}.pag", "w");
-	fwrite($fContado, "{$contado}");
-	fclose($fContado);
+	escribirArchivoSunat("{$dire}{$nombreArchivo}.pag", $contado);
 endif;
 /* ************ FIN DE AL CONTADO *************** */
 }

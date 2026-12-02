@@ -131,7 +131,9 @@
 							if($_COOKIE['facCambiarGravado']==1): ?>
 							<div class="col-6 col-md-2"><strong>Gravado.</strong></div>
 							<?php endif; ?>
+							<?php if(($_COOKIE['precioSiempreEditable'] ?? '0')=='1'): ?>
 							<div class="col-6 col-md-2"><strong>Precio</strong></div>
+							<?php endif; ?>
 							<?php if($_COOKIE['verCantidad']==1):?>
 							<div class="col-6 col-md-2 "><strong>Precio Unit.</strong></div>
 							<?php endif;?>

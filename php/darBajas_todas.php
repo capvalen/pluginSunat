@@ -15,7 +15,6 @@ $directorio="../comprobantes/";
 $path = realpath( $current_dir . '/'.$directorio );
 
 $lineaBaja ='';
-$lineaActualizar ='';
 
 //echo "Estamos en ". $path;
 
@@ -59,7 +58,7 @@ while($rowComprobantes=$resultComprobantes->fetch_assoc()){
 			$lineaBaja = $lineaBaja . $rowC['fechaEmision']. "|".date('Y-m-d')."|03|".$rowC['facCorre']."|BAJA DE BOLETA DE VENTA|"."\n";
 			//echo $nombreArchivo;
 		}
-		$lineaActualizar.="UPDATE `fact_cabecera` SET `comprobanteEmitido` = 2,
+		$sqlActualizar = "UPDATE `fact_cabecera` SET `comprobanteEmitido` = 2,
 		fechaBaja = CONVERT_TZ(now(), '+00:00', '-05:00')
 		where `idComprobante` = {$rowComprobantes['idComprobante']}";
 
@@ -69,10 +68,7 @@ while($rowComprobantes=$resultComprobantes->fetch_assoc()){
 		fwrite($baja, "{$lineaBaja}");
 		fclose($baja);
 
-		if($lineaActualizar<>''){
-			$sql= $lineaActualizar;
-			$resultado=$conf->query($sql);
-}
+		$resultado=$conf->query($sqlActualizar);
 
 
 	}

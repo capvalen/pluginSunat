@@ -27,7 +27,7 @@ input::-webkit-inner-spin-button {
 input[type=number] {
     -moz-appearance:textfield; /* Firefox */
 }
-.bootstrap-select .dropdown-toggle .filter-option{font-family:'Icofont', 'Segoe UI';}
+.bootstrap-select .dropdown-toggle .filter-option{font-family:'Segoe UI';}
 .close{color: #ff0202}
 .close:hover, .close:not(:disabled):not(.disabled):hover{color: #fd0000;opacity:1;}
 #imgLogo{max-width:250px;}
@@ -76,6 +76,7 @@ thead tr th{cursor: pointer;}
 				<div class="col-12 col-md-6 form-inline my-2">
 					<label class="my-1 mr-2" for=""><i class="bi bi-funnel"></i> Buscar Producto: </label>
 					<input type="search" class="form-control" id="txtProductoBuscar" placeholder='Buscar Producto' autocomplete="nope">
+					<button class="btn btn-outline-secondary ml-1" id="btnLimpiarBuscarProducto" data-toggle="tooltip" data-placement="top" title="Limpiar búsqueda"><i class="bi bi-eraser"></i></button>
 				</div>
 				<div class="col-12 col-md-3 d-flex justify-content-end my-2">
 					<button class="btn btn-outline-primary " id="btnAgregarProducto"><i class="bi bi-plus-circle"></i> Agregar nuevo producto</button>
@@ -90,19 +91,19 @@ thead tr th{cursor: pointer;}
 			<table class="table table-hover mt-3" id="tlbProductosTodos">
 				<thead>
 					<tr>
-						<th data-sort="int"><i class="icofont-expand-alt"></i> N°</th>
-						<th data-sort="string"><i class="icofont-expand-alt"></i> Nombre de producto</th>
-						<th data-sort="float"><i class="icofont-expand-alt"></i> Precio Público</th>
-						<th data-sort="float"><i class="icofont-expand-alt"></i> Precio por Mayor</th>
-						<th data-sort="float"><i class="icofont-expand-alt"></i> Precio con Dscto.</th>
-						<th data-sort="int"><i class="icofont-expand-alt"></i> Stock</th>
+						<th data-sort="int"><i class="bi bi-arrow-down-short"></i> N°</th>
+						<th data-sort="string"><i class="bi bi-arrow-down-short"></i> Nombre de producto</th>
+						<th data-sort="float"><i class="bi bi-arrow-down-short"></i> Precio Público</th>
+						<th data-sort="float"><i class="bi bi-arrow-down-short"></i> Precio por Mayor</th>
+						<th data-sort="float"><i class="bi bi-arrow-down-short"></i> Precio con Dscto.</th>
+						<th data-sort="int"><i class="bi bi-arrow-down-short"></i> Stock</th>
 						<?php if($_COOKIE['facCambiarGravado']==1){ ?>
-						<th data-sort="string"><i class="icofont-expand-alt"></i> Gravado</th>
+						<th data-sort="string"><i class="bi bi-arrow-down-short"></i> Gravado</th>
 						<?php } ?>
 						<?php if($_COOKIE['facCambiarUnidad']==1){ ?>
-						<th data-sort="string"><i class="icofont-expand-alt"></i> Unidad</th>
+						<th data-sort="string"><i class="bi bi-arrow-down-short"></i> Unidad</th>
 						<?php } ?>
-						<th data-sort="string"><i class="icofont-expand-alt"></i> Estado</th>
+						<th data-sort="string"><i class="bi bi-arrow-down-short"></i> Estado</th>
 						<th>@</th>
 					</tr>
 				</thead>
@@ -150,7 +151,7 @@ thead tr th{cursor: pointer;}
 				<div class="form-group row">
 					<label for="sltFiltroGravadoNuevo" class="col-sm-4 col-form-label"><span class="text-danger">*</span> Impuesto:</label>
 					<div class="col-sm-6">
-						<select class="selectpicker" data-live-search="false" id="sltFiltroGravadoNuevo" title="&#xed12; Imposición">
+						<select class="selectpicker" data-live-search="false" id="sltFiltroGravadoNuevo" title="Imposición">
 							<option value="1">Afecto</option>
 							<option value="2">Exonerado</option>
 						</select>
@@ -159,7 +160,7 @@ thead tr th{cursor: pointer;}
 				<div class="form-group row">
 					<label for="sltFiltroUnidadesNuevo" class="col-sm-4 col-form-label"><span class="text-danger">*</span> Und. Medida:</label>
 					<div class="col-sm-6">
-						<select class="selectpicker" data-live-search="false" id="sltFiltroUnidadesNuevo" title="&#xed12; Unidades">
+						<select class="selectpicker" data-live-search="false" id="sltFiltroUnidadesNuevo" title="Unidades">
 							<?php include "php/listarUnidadesOPT.php"; ?>
 						</select>
 					</div>
@@ -167,7 +168,7 @@ thead tr th{cursor: pointer;}
       </div>
       <div class="modal-footer d-flex flex-column">
 				<label class="text-danger	d-none" for=""></label>
-        <button type="button" class="btn btn-outline-success" id="btnNuevoProduct"><i class="icofont-ui-add"></i> Crear nuevo producto</button>
+        <button type="button" class="btn btn-outline-success" id="btnNuevoProduct"><i class="bi bi-plus-circle"></i> Crear nuevo producto</button>
       </div>
     </div>
   </div>
@@ -203,7 +204,7 @@ thead tr th{cursor: pointer;}
 				<div class="form-group row">
 					<label for="sltFiltroGravado" class="col-sm-4 col-form-label">Impuesto:</label>
 					<div class="col-sm-6">
-						<select class="selectpicker" data-live-search="false" id="sltFiltroGravado" title="&#xed12; Imposición">
+						<select class="selectpicker" data-live-search="false" id="sltFiltroGravado" title="Imposición">
 							<option value="1">Afecto</option>
 							<option value="2">Exonerado</option>
 						</select>
@@ -212,14 +213,14 @@ thead tr th{cursor: pointer;}
 				<div class="form-group row">
 					<label for="sltFiltroUnidades" class="col-sm-4 col-form-label">Und. Medida:</label>
 					<div class="col-sm-6">
-						<select class="selectpicker" data-live-search="false" id="sltFiltroUnidades" title="&#xed12; Unidades">
+						<select class="selectpicker" data-live-search="false" id="sltFiltroUnidades" title="Unidades">
 							<?php include "php/listarUnidadesOPT.php"; ?>
 						</select>
 					</div>
 				</div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline-success" id="btnUpdateProduct"><i class="icofont-refresh"></i> Actualizar datos</button>
+        <button type="button" class="btn btn-outline-success" id="btnUpdateProduct"><i class="bi bi-arrow-repeat"></i> Actualizar datos</button>
       </div>
     </div>
   </div>
@@ -240,7 +241,7 @@ thead tr th{cursor: pointer;}
 				<div class="form-group row">
 					<label for="sltFiltroGravado" class="col-sm-4 col-form-label">Proceso:</label>
 					<div class="col-sm-6">
-						<select class="selectpicker" data-live-search="false" id="sltTipoModStock" title="&#xed12; ¿Qué proceso es?">
+						<select class="selectpicker" data-live-search="false" id="sltTipoModStock" title="¿Qué proceso es?">
 							<option value="1">Aumento directo</option>
 							<option value="2">Disminución directa</option>
 						</select>
@@ -257,7 +258,7 @@ thead tr th{cursor: pointer;}
 
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline-success" id="btnUpdateStock"><i class="icofont-refresh"></i> Actualizar stock</button>
+        <button type="button" class="btn btn-outline-success" id="btnUpdateStock"><i class="bi bi-arrow-repeat"></i> Actualizar stock</button>
       </div>
     </div>
   </div>
@@ -275,7 +276,7 @@ thead tr th{cursor: pointer;}
 						<div class="input-group mb-3">
 							<input type="text" class="form-control" placeholder="Escanee el código" id="txtCodigoBarrita">
 							<div class="input-group-append">
-								<button class="btn btn-outline-primary" id="btnAddBarrita" type="button" id="button-addon2"><i class="icofont-plus"></i></button>
+								<button class="btn btn-outline-primary" id="btnAddBarrita" type="button" id="button-addon2"><i class="bi bi-plus"></i></button>
 							</div>
 						</div>
 					</div>
@@ -326,13 +327,29 @@ $(document).ready(function(){
 
 });
 
-$('#txtProductoBuscar').keypress(function (e) { 
-	if(e.keyCode == 13){ 
-		$.ajax({url: 'php/buscarProductoEsp.php', type: 'POST', data: { texto: $('#txtProductoBuscar').val() }}).done(function(resp) {
-			//console.log(resp)
-			$('#tbodyRespuestaProductos').html(resp);
-		});
+var timeoutBusquedaProducto;
+function buscarProducto(){
+	$.ajax({url: 'php/buscarProductoEsp.php', type: 'POST', data: { texto: $('#txtProductoBuscar').val() }}).done(function(resp) {
+		//console.log(resp)
+		$('#tbodyRespuestaProductos').html(resp);
+	});
+}
+$('#txtProductoBuscar').on('input', function(){
+	clearTimeout(timeoutBusquedaProducto);
+	timeoutBusquedaProducto = setTimeout(buscarProducto, 600);
+});
+$('#txtProductoBuscar').keypress(function (e) {
+	if(e.keyCode == 13){
+		clearTimeout(timeoutBusquedaProducto);
+		buscarProducto();
 	}
+});
+$('#btnLimpiarBuscarProducto').click(function() {
+	clearTimeout(timeoutBusquedaProducto);
+	$('#txtProductoBuscar').val('').focus();
+	$.ajax({url: 'php/listarTodosProductos.php', type: 'POST'}).done(function(resp) {
+		$('#tbodyRespuestaProductos').html(resp);
+	});
 });
 
 $('table').on('click', '.btnEditProducto', function (e) {
@@ -402,7 +419,7 @@ $('#btnAgregarProducto').click(function() {
 }); */
 $('#btnNuevoProduct').click(function() {
 	if( $('#txtDescripcionNuevo').val()=='' || $('#txtPrecioNuevo').val()=='' || $('#sltFiltroGravadoNuevo').selectpicker('val')==null || $('#sltFiltroUnidadesNuevo').val()==null  ){
-		$('#modalNuevoProducto .text-danger').removeClass('d-none').html('<i class="icofont-cat-alt-3"></i> Debe rellenar todos los campos olbigatorios');
+		$('#modalNuevoProducto .text-danger').removeClass('d-none').html('<i class="bi bi-exclamation-triangle"></i> Debe rellenar todos los campos olbigatorios');
 	}else{
 		$.ajax({url: 'php/insertarProducto.php', type: 'POST', data: {nombre: $('#txtDescripcionNuevo').val(), precio: $('#txtPrecioNuevo').val(), mayor: $('#txtPrecioMayorNuevo').val(), descuento: $('#txtPrecioDescuentoNuevo').val(), gravado: $('#sltFiltroGravadoNuevo').selectpicker('val'), unidad: $('#sltFiltroUnidadesNuevo').selectpicker('val'), codeSunat: $('#txtCodeSunat').val() }}).done(function(resp) {
 			//console.log(resp)
@@ -468,7 +485,7 @@ function mostrarBarras(resp){
 		$('#modalBarritas tbody').append(`<tr>
 				<td >${index+1}</td>
 				<td >${barra.barra}</td>
-				<td ><button class="btn btn-outline-danger border-0 btn-sm" onclick="borrarBarra(${barra.idBarra}, ${barra.idProducto})"><i class="icofont icofont-close"></i></button></td>
+				<td ><button class="btn btn-outline-danger border-0 btn-sm" onclick="borrarBarra(${barra.idBarra}, ${barra.idProducto})"><i class="bi bi-x"></i></button></td>
 			</tr>
 		`);
 	})
@@ -487,11 +504,11 @@ $('#btnAddBarrita').click(function() {
 	if( $('#txtCodigoBarrita').val()!='' ){
 		$.ajax({url: 'php/insertarBarra.php', type: 'POST', data: { idProducto: $.idProducto, barra: $('#txtCodigoBarrita').val() }}).done(function(resp) { //console.log(resp)
 			if(resp=='ok'){
-				alertify.message('<i class="icofont-warning-alt"></i> Guardado con éxito.');
+				alertify.message('<i class="bi bi-exclamation-triangle"></i> Guardado con éxito.');
 				$('#txtCodigoBarrita').val('').focus();
 				verBarrasDe($.idProducto);	
 			}else if(resp=='duplicado'){
-				alertify.error('<i class="icofont-warning-alt"></i> El código ya está registrado.').delay(15);
+				alertify.error('<i class="bi bi-exclamation-triangle"></i> El código ya está registrado.').delay(15);
 				//
 			}
 		});

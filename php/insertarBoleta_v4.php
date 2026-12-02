@@ -221,13 +221,19 @@ if($filasCabeza==1){
 	$lineaCabeza = $rowC['tipOperacion'].$separador.$rowC['fechaEmision'].$separador.$rowC['horaEmision'].$separador.$rowC['fechaVencimiento'].$separador. $domicilioFiscal.$separador. $tipoDoc.$separador.$rowC['dniRUC'].$separador.$rowC['razonSocial']. $separador.$rowC['tipoMoneda'].$separador. $igvFin.$separador. $costo.$separador. $totFin . $separador. $descuento.$separador. $sumaCargos.$separador.$anticipos. $separador. $totFin.$separador.$versionUbl.$separador. $customizacion.$separador;
 	//echo $lineaCabeza;
 	//$dire= $_POST['empresa']['facturador'] . "\sunat_archivos\sfs\DATA/";
-	$dire= $_POST['empresa']['facturador'] . "/sunat_archivos/sfs/DATA/";
+	$dire = $directorio;
+	if (!empty($_POST['empresa']['facturador'])) {
+		$dire = $_POST['empresa']['facturador'] . '/sunat_archivos/sfs/DATA/';
+	} elseif (!empty($dirLinux) && is_dir($dirLinux)) {
+		$dire = $dirLinux . '/sunat_archivos/sfs/DATA/';
+		if (!is_dir($dire)) {
+			@mkdir($dire, 0775, true);
+		}
+	}
 
 
 	if($_POST['empresa']['crearArchivo']==1 && $soy!='NOTA DE PEDIDO' ){
-		$archivo = fopen("{$dire}{$nombreArchivo}.cab", "w");
-		fwrite($archivo, "{$lineaCabeza}");
-		fclose($archivo);
+		escribirArchivoSunat("{$dire}{$nombreArchivo}.cab", $lineaCabeza);
 	}
 }
 //Actualización Facturador v3
@@ -264,15 +270,11 @@ while($rowD=$resultadoDetalle->fetch_assoc()){
 
 if($_POST['empresa']['crearArchivo']==1 && $soy!='NOTA DE PEDIDO' ){
 	//$dire= $_POST['empresa']['facturador'] . "\sunat_archivos\sfs\DATA/";
-	$detalle = fopen("{$dire}{$nombreArchivo}.det", "w");
-	fwrite($detalle, "{$lineaDetalle}");
-	fclose($detalle);
+	escribirArchivoSunat("{$dire}{$nombreArchivo}.det", $lineaDetalle);
 
 	$leyenda = $rowC['codLeyenda'].$separador. $letras .$separador;
 
-	$fLeyenda = fopen("{$dire}{$nombreArchivo}.ley", "w");
-	fwrite($fLeyenda, "{$leyenda}");
-	fclose($fLeyenda);
+	escribirArchivoSunat("{$dire}{$nombreArchivo}.ley", $leyenda);
 
 
 
@@ -281,9 +283,7 @@ if($_POST['empresa']['crearArchivo']==1 && $soy!='NOTA DE PEDIDO' ){
 		$tributo = $tributo . "\n9997|EXO|VAT|".round($exonerados,2)."|0.00|";
 	}
 
-	$fTributo = fopen("{$dire}{$nombreArchivo}.tri", "w");
-	fwrite($fTributo, "{$tributo}");
-	fclose($fTributo);
+	escribirArchivoSunat("{$dire}{$nombreArchivo}.tri", $tributo);
 
 	/* ************ INICIO AL CONTADO *************** */
 	if($_POST['cabecera']['tipo']==1 ): //solo Facturas
@@ -292,13 +292,9 @@ if($_POST['empresa']['crearArchivo']==1 && $soy!='NOTA DE PEDIDO' ){
 		}else{
 			$contado = "Crédito" . $separador . floatval($totFin) - floatval($rowC['adelanto'])  . $separador . $monedaC . $separador;
 			$fecha = floatval($totFin) - floatval($rowC['adelanto']). $separador . $_POST['cliente']['fechaCredito'] .$separador. $monedaC. $separador;
-			$fFecha = fopen("{$directorio}{$nombreArchivo}.dpa", "w");
-			fwrite($fFecha, "{$fecha}");
-			fclose($fFecha);
+			escribirArchivoSunat("{$dire}{$nombreArchivo}.dpa", $fecha);
 		}
-		$fContado = fopen("{$directorio}{$nombreArchivo}.pag", "w");
-	fwrite($fContado, "{$contado}");
-	fclose($fContado);
+		escribirArchivoSunat("{$dire}{$nombreArchivo}.pag", $contado);
 	endif;
 	/* ************ FIN DE AL CONTADO *************** */
 }

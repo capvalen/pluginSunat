@@ -80,8 +80,8 @@ if( !isset($_COOKIE['ckidUsuario']) ){ header("Location: index.php");
 				</button>
 				<h5>Generar comprobante</h5>
 				<p>N° de Ticket:</p>
-				<input type="text" class="form-control text-uppercase text-center my-3 d-none" id="txtNCodNegocio" placeholder='Código de negocio' value="<?= $_COOKIE['ckNegocio'];?>" readonly>
-				<input type="text" class="form-control text-uppercase text-center my-3 d-none" id="txtCodLocal" placeholder='Código de local' value="<?= $_COOKIE['ckLocal'];?>" readonly>
+				<input type="text" class="form-control text-uppercase text-center my-3 d-none" id="txtNCodNegocio" placeholder='Código de negocio' value="<?= $_COOKIE['ckNegocio'] ?? '';?>" readonly>
+				<input type="text" class="form-control text-uppercase text-center my-3 d-none" id="txtCodLocal" placeholder='Código de local' value="<?= $_COOKIE['ckLocal'] ?? '';?>" readonly>
 				<input type="text" class="form-control text-uppercase text-center my-3" id="txtNumTicket" placeholder='N° de Ticket' value="103420-8">
 			</div>
 			<div class="modal-footer">
@@ -490,7 +490,7 @@ $('#padreTablaPrincipal').on('click', '.imprTicketFuera', async function (e) {
 			};
 
 			// 3. Seleccionar el archivo de impresión
-			const urlImpresion = 'http://127.0.0.1/<?= $casaHost; ?>/<?= $_COOKIE['demoFacturador'] == "true" ? 'php/printDemoTicket.php' : 'printComprobante.php' ?>';
+			const urlImpresion = 'http://127.0.0.1/<?= $casaHost; ?>/<?= ($_COOKIE['demoFacturador'] ?? '') == "true" ? 'php/printDemoTicket.php' : 'printComprobante.php' ?>';
 
 			// 4. Enviar los datos como JSON
 			const respuestaImpresion = await axios.post(

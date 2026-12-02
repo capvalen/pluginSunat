@@ -41,6 +41,10 @@ FROM `fact_cabecera` WHERE factSerie = '{$_GET['serie']}' and factCorrelativo='{
 $resultadoSeries=$esclavo->query($sqlSeries);
 $rowSeries=$resultadoSeries->fetch_assoc();
 
+if(!$rowSeries){
+	die("No se encontr&oacute; el comprobante ".htmlspecialchars($_GET['serie'] ?? '')."-".htmlspecialchars($_GET['correlativo'] ?? '').". Verifique que exista y que la URL incluya el par&aacute;metro tipo.");
+}
+
 
 $caso = "-0{$rowSeries['factTipoDocumento']}-"; // 01 para factura, 03 para boleta
 

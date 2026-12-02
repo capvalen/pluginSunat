@@ -1,6 +1,7 @@
 <?php
 //Rellenar por cada Cliente:
 $dirBaseSunat = 'E:\SFS_v2.1\sunat_archivos\sfs';
+$dirLinux = '/home/wfvrkfap/apps/excelentemente/eltambo';
 $directorio = $dirBaseSunat. '\DATA/';
 $dirRespuestas = $dirBaseSunat. '\RPTA/';
 $rucEmisor ='10425580481';
@@ -59,6 +60,20 @@ $decimalesSuper = $_COOKIE['decimalesSuper'] ?? 2; //cambiar a 2 a facturador si
 //Actualización de créditos
 $monedaC = "PEN";
 $token = "[RELLENAR_TOKEN]";
-$api_dni="[RELLENAR_TOKEN]"
+$api_dni="[RELLENAR_TOKEN]";
 
+// Escribe un TXT para SUNAT. Devuelve true si se escribió; si la carpeta o el
+// archivo no se pueden abrir, lo registra en el log y NO interrumpe la venta.
+if (!function_exists('escribirArchivoSunat')) {
+	function escribirArchivoSunat($ruta, $contenido) {
+		$fh = @fopen($ruta, 'w');
+		if ($fh === false) {
+			error_log("Facturador: no se pudo escribir el archivo {$ruta} (revisar que la carpeta exista y tenga permisos)");
+			return false;
+		}
+		fwrite($fh, $contenido);
+		fclose($fh);
+		return true;
+	}
+}
 ?>

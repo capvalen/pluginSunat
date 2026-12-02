@@ -52,11 +52,11 @@ $numero = $resultado->num_rows;
 			<th data-sort="string"><i class="bi bi-arrow-down-short"></i> Tipo</th>
 			<th data-sort="string"><i class="bi bi-arrow-down-short"></i> Código</th>
 			<th data-sort="int"><i class="bi bi-arrow-down-short"></i> Hora</th>
+			<th data-sort="string"><i class="bi bi-arrow-down-short"></i> DNI</th>
 			<th data-sort="string"><i class="bi bi-arrow-down-short"></i> Cliente</th>
 			<th data-sort="float"><i class="bi bi-arrow-down-short"></i> I.G.V.</th>
-			<th data-sort="float"><i class="bi bi-arrow-down-short"></i> Monto</th>
+			<th data-sort="float"><i class="bi bi-arrow-down-short"></i> Total</th>
 			<th data-sort="float"><i class="bi bi-arrow-down-short"></i> Tipo Pago</th>
-			<th data-sort="float"><i class="bi bi-arrow-down-short"></i> Adelanto</th>
 			<th data-sort="string"><i class="bi bi-arrow-down-short"></i> Estado</th>
 			<th>@</th>
 		</tr>
@@ -71,9 +71,9 @@ if ($numero == 0) { ?>
 $i = 1;
 while ($row = $resultado->fetch_assoc()) {
 
+	$fEmision1 = !empty($row['fechaEmision']) ? new DateTime($row['fechaEmision']) : null;
+	$hora = !empty($row['horaEmision']) ? new DateTime($row['horaEmision']) : null;
 	if($row['comprobanteEmitido']<>2){
-		$fEmision1 = new DateTime($row['fechaEmision']);
-		$hora = new DateTime($row['horaEmision']);
 		if( $row['factTipoDocumento']==0) $numInterno++;
 		if( $row['factTipoDocumento']==1) $numFacturas++;
 		if( $row['factTipoDocumento']==3) $numBoletas++;
@@ -103,10 +103,12 @@ while ($row = $resultado->fetch_assoc()) {
 			<?= ($row['queDoc'] == 'Interno' || $row['queDoc'] == 'Proforma') ? $row['factCorrelativo'] : $row['factSerie'] . "-" . $row['factCorrelativo']; ?>
 		</td>
 		<?php if (isset($_POST['fecha2']) or isset($_POST['texto'])): ?>
-			<td class="fecha" data-sort-value="<?php echo $hora->format('ymd'); ?>"><span class="fechaLatam"><?php echo $fEmision1->format('d/m/Y') ?></span> <?= $hora->format('h:i a'); ?></td>
+			<td class="fecha" data-sort-value="<?php echo $hora?->format('ymd'); ?>"><span class="fechaLatam"><?php echo $fEmision1?->format('d/m/Y') ?></span> <?= $hora?->format('h:i a'); ?></td>
 		<?php else: ?>
-			<td class="fecha" data-sort-value="<?php echo $hora->format('Hi'); ?>"><?php echo $hora->format('h:i a'); ?></td>
+			<td class="fecha" data-sort-value="<?php echo $hora?->format('Hi'); ?>"><?php echo $hora?->format('h:i a'); ?></td>
 		<?php endif; ?>
+
+		<td class="tableexport-string"><?= $row['dniRUC']; ?></td>
 
 		<td class="text-capitalize"><?= $row['razonSocial']; ?></td>
 
@@ -114,7 +116,6 @@ while ($row = $resultado->fetch_assoc()) {
 		<td class="tableexport-string"><span class="spTotalPac" data-estado="<?= $row['comprobanteEmitido']; ?>"><?= number_format($row['totalFinal'], 2); ?></span></td>
 
 		<td><?= ($row['esContado'] == '1') ? 'Contado' : 'Crédito'; ?></td>
-		<td><?= number_format(($row['esContado'] == '1') ? '0' : $row['totalFinal'] - $row['adelanto'], 2); ?> </td>
 		<td class="text-capitalize">
 			<?php if ($row['comprobanteEmitido'] == 1) {
 			?><span class='badge border border-secondary text-secondary'> <i class="bi bi-hourglass"></i> <?= $row['comprobanteEmitidoDescr'] ?> </span>

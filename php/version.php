@@ -1,3 +1,3 @@
 <?=
-"Versión 1.28 Compilación 26.1104"
+"Versión 1.30 Compilación 26.1202"
 ?>

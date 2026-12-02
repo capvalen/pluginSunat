@@ -4,11 +4,11 @@
 			<th>#</th>
 			<th>Comprobante</th>
 			<th>Serie-Correlativo</th>
-			<th>Fecha Emis.</th>
+			<th>Fecha Emisión</th>
 			<th>R.U.C.</th>
 			<th>Razón social</th>
-			<th>Código</th>
-			<th>Nombre</th>
+			<th>Descripción</th>
+			
 			<th>Cantidad</th>
 			<th>Valor Unit.</th>
 			<th>Igv Unit.</th>
@@ -61,13 +61,12 @@ while($row=$resultado->fetch_assoc()){
 
 		<td class="text-capitalize"><?= $row['dniRUC']; ?></td>
 		<td class="text-capitalize"><?= $row['razonSocial']; ?></td>
-		<td class="text-capitalize"><?= $row['codigo']; ?></td>
-		<td class="text-capitalize"><?= $row['nomProd']; ?></td>
+		<td class="text-capitalize"><?= $row['descripcionItem']; ?></td>
 		<td class="text-capitalize"><?= $row['cantidadItem']; ?></td>
 		<td class="text-capitalize"><?= $row['mtoValorVenta']; ?></td>
 		<td class="text-capitalize"><?= $row['igvUnitario']; ?></td>
 		<td class="text-capitalize"><?= $row['mtoPrecioVenta']; ?></td>
-		<td class="text-capitalize"><?php if($row['comprobanteEmitido']==1){echo 'Emitido';}else if($row['comprobanteEmitido']==2){echo 'De Baja';}else{echo 'Sin emitir';}?></td>
+		<td class="text-capitalize" style="white-space: nowrap;"><?= ['1' => 'Emitido', '2' => 'De Baja', '3' => 'Enviado a SUNAT', '4' => 'Borrado'][$row['comprobanteEmitido']] ?? 'Sin emitir'; ?></td>
 		
 		
 	</tr>

@@ -41,10 +41,11 @@ include "generales.php"; ?>
 									<option value="1">Contable</option>
 									<!-- <option value="2">Kardex</option> -->
 									<option value="3">Detallado</option>
+									<option value="5">Por Producto</option>
 									<option value="4">Archivos Verificacion SUNAT</option>
 								</select>
 							</div>
-							<div class="col">
+							<div class="col d-none" id="colFiltroProducto">
 								<label for="">Productos/Servicios:</label>
 								<select class="selectpicker" data-live-search="false" id="sltFiltroProducto" title="Productos">
 									<?php 
@@ -128,7 +129,7 @@ include "generales.php"; ?>
 
 	 window.app = createApp({
 		setup() {
-			const inicio = ref(moment().format('YYYY-MM-DD'))
+			const inicio = ref(moment().startOf('month').format('YYYY-MM-DD'))
 			const fin = ref(moment().format('YYYY-MM-DD'))
 			return {
 				inicio, fin
@@ -169,6 +170,11 @@ $('.input-daterange input').change(function(){
 		}
 	});
 }); */
+$('#sltFiltroReporte').on('changed.bs.select', function (e) {
+	var esPorProducto = ($('#sltFiltroReporte').selectpicker('val') == '5');
+	$('#colFiltroProducto').toggleClass('d-none', !esPorProducto);
+	$('#sltFiltroProducto').selectpicker('val', 1);
+});
 $('#btnBuscarReporte').click(function() {
 	$('#padreTablaPrincipal').html('');
 	$('#padreTablaPrincipal').removeClass('d-none');
@@ -207,6 +213,14 @@ $('#btnBuscarReporte').click(function() {
 			case '4':
 				generarArchivosPlanos();
 				break;
+			case '5':
+				$('#divTablaSysCont').removeClass('d-none');
+				$('#tablaCabeceras').addClass('d-none');
+				$.ajax({url: 'php/reportePorProducto.php', type: 'POST', data: {fecha: app.inicio, fecha2: app.fin, producto: $('#sltFiltroProducto').selectpicker('val') }}).done(function(resp) { console.log( resp );
+					$('#divTablaSysCont').children().remove();
+					$('#divTablaSysCont').append(resp).anotherJqueryMethod;
+				});
+			break;
 			default:
 				break;
 		}
@@ -232,6 +246,7 @@ $('#btnGuardarReporte').click(function() {
 		break;
 		case "1":
 		case '3':
+		case "5":
 			console.log( 'pido' );
 			var instance = new TableExport(document.getElementById('tablaSysConta'), {
 				formats: ['xlsx'],

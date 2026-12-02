@@ -271,7 +271,8 @@ function configSchema() {
 			{ v: 'precioDescuento',   label: 'Precio con descuento', tipo: 'select', opciones: [{v:'0',t:'Ocultar'},{v:'1',t:'Ver'}] },
 			{ v: 'precioLibre',       label: 'Precio libre',         tipo: 'select', opciones: [{v:'0',t:'Ocultar'},{v:'1',t:'Ver'}] },
 			{ v: 'precioMayorista',   label: 'Precio mayorista',     tipo: 'select', opciones: [{v:'0',t:'Ocultar'},{v:'1',t:'Ver'}] },
-			{ v: 'precioPublico',     label: 'Precio público',       tipo: 'select', opciones: [{v:'0',t:'Ocultar'},{v:'1',t:'Ver'}] }
+			{ v: 'precioPublico',     label: 'Precio público',       tipo: 'select', opciones: [{v:'0',t:'Ocultar'},{v:'1',t:'Ver'}] },
+			{ v: 'precioSiempreEditable', label: 'Precio siempre editable', tipo: 'select', opciones: [{v:'1',t:'Visible'},{v:'0',t:'Oculto'}], comentario: 'Muestra el selector de precios en cada fila del facturador' }
 		]},
 		{ grupo: 'sistema', titulo: 'Sistema', icono: 'bi-cpu', variables: [
 			{ v: 'carpeta',       label: 'Carpeta',            tipo: 'text' },

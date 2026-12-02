@@ -1,5 +1,6 @@
 <?php
 include "generales.php";
+include 'php/conexion.php';
 if( !isset($_COOKIE['ckUsuario']) ){ 
 	header("Location: index.html");
 	die();
@@ -144,6 +145,7 @@ app.todaData();
 </script>
 
 <?php include 'modals-emision.php'; ?>
+<?php include "footer.php"; ?>
 <script>
 	$.decimalSuper = <?= json_encode($decimalesSuper) ?>;
 	$.porcentajeIGV1 = <?= json_encode($porcentajeIGV1) ?>;
